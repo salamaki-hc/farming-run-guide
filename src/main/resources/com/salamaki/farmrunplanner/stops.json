@@ -285,6 +285,28 @@
    ],
    "arrivals": [
     {
+     "id": "civitas-spell",
+     "label": "Civitas illa Fortis Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 2,
+      "557": 1,
+      "554": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 54
+      },
+      {
+       "kind": "QUEST",
+       "key": "TWILIGHTS_PROMISE",
+       "amount": 0
+      }
+     ]
+    },
+    {
      "id": "civitas-tab",
      "label": "Civitas illa Fortis teleport tablet",
      "kind": "ITEM",
@@ -363,6 +385,28 @@
    ],
    "arrivals": [
     {
+     "id": "civitas-spell",
+     "label": "Civitas illa Fortis Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 2,
+      "557": 1,
+      "554": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 54
+      },
+      {
+       "kind": "QUEST",
+       "key": "TWILIGHTS_PROMISE",
+       "amount": 0
+      }
+     ]
+    },
+    {
      "id": "civitas-tab",
      "label": "Civitas illa Fortis teleport tablet",
      "kind": "ITEM",
@@ -405,6 +449,28 @@
    ],
    "arrivals": [
     {
+     "id": "civitas-spell",
+     "label": "Civitas illa Fortis Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 2,
+      "557": 1,
+      "554": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 54
+      },
+      {
+       "kind": "QUEST",
+       "key": "TWILIGHTS_PROMISE",
+       "amount": 0
+      }
+     ]
+    },
+    {
      "id": "civitas-tab",
      "label": "Civitas illa Fortis teleport tablet",
      "kind": "ITEM",
@@ -446,6 +512,28 @@
     }
    ],
    "arrivals": [
+    {
+     "id": "civitas-spell",
+     "label": "Civitas illa Fortis Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 2,
+      "557": 1,
+      "554": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 54
+      },
+      {
+       "kind": "QUEST",
+       "key": "TWILIGHTS_PROMISE",
+       "amount": 0
+      }
+     ]
+    },
     {
      "id": "civitas-tab",
      "label": "Civitas illa Fortis teleport tablet",

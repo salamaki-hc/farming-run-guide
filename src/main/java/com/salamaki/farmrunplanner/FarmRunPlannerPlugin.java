@@ -35,6 +35,7 @@ import com.salamaki.farmrunplanner.seeds.Seed;
 import com.salamaki.farmrunplanner.seeds.SeedChooser;
 import com.salamaki.farmrunplanner.seeds.SeedPrefs;
 import com.salamaki.farmrunplanner.seeds.Shortfall;
+import com.salamaki.farmrunplanner.state.PatchCondition;
 import com.salamaki.farmrunplanner.state.PatchDecoder;
 import com.salamaki.farmrunplanner.state.PatchStatus;
 import com.salamaki.farmrunplanner.state.ProfileConfig;
@@ -418,7 +419,7 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		items = newItems;
 		withdrawOverlay.setOrder(LayoutBuilder.itemsInOrder(newItems));
 
-		PanelView view = buildView(newPlan, newItems, readyPlan, settings, prefs, kit, plantableSet, account, now);
+		PanelView view = buildView(newPlan, newItems, readyPlan, settings, prefs, kit, plantableSet, account, now, statuses);
 		SwingUtilities.invokeLater(() -> panel.update(view));
 	}
 
@@ -463,7 +464,7 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 	// ---- view ----
 
 	private PanelView buildView(RunPlan plan, ItemPlan items, RunPlan readyPlan, RunSettings settings, SeedPrefs prefs, BaseKit kit,
-		Optional<Set<Integer>> plantableSet, AccountSnapshot account, long now)
+		Optional<Set<Integer>> plantableSet, AccountSnapshot account, long now, Map<String, PatchStatus> statuses)
 	{
 		List<String> notices = new ArrayList<>();
 		if (!shortestPathEnabled())
@@ -598,10 +599,34 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			: kit.getWorn().size() + " worn, " + kit.getInventory().size() + " in the first row.";
 
 		List<String> notSeen = plan.getNotSeen().stream().map(Patch::getName).collect(Collectors.toList());
+		Set<String> planned = plan.getStops().stream().flatMap(s -> s.getPatches().stream())
+			.map(p -> p.getPatch().getId()).collect(Collectors.toSet());
+		List<String> growing = stops.stream().flatMap(s -> s.getPatches().stream())
+			.filter(p -> settings.getTypes().contains(p.getType()) || (settings.isIncludeProtected() && p.isProtectedPatch()))
+			.filter(p -> !planned.contains(p.getId()) && !settings.getExcludedPatches().contains(p.getId()))
+			.filter(p -> statuses.getOrDefault(p.getId(), PatchStatus.unknown()).getCondition() == PatchCondition.GROWING)
+			.sorted(java.util.Comparator.comparingLong(p -> statuses.get(p.getId()).getReadyAtEpochSec()))
+			.map(p -> p.getName() + ": ready in " + duration(statuses.get(p.getId()).getReadyAtEpochSec() - now))
+			.collect(Collectors.toList());
 		boolean running = guide.getProgress() != null;
 		String runText = running ? String.join(". ", guide.getLines()) : "";
 		return new PanelView(notices, settings.getMode(), summary, bankOpen, running, runText, stopRows, excluded, anchorCandidates,
-			notSeen, itemLines, warnings, missing, seedRows, kitSummary);
+			notSeen, growing, itemLines, warnings, missing, seedRows, kitSummary);
+	}
+
+	private static String duration(long seconds)
+	{
+		long mins = Math.max(1, (seconds + 59) / 60);
+		if (mins < 60)
+		{
+			return mins + " min";
+		}
+		long hours = mins / 60;
+		if (hours < 24)
+		{
+			return hours + " h " + (mins % 60) + " min";
+		}
+		return (hours / 24) + " d " + (hours % 24) + " h";
 	}
 
 	private static int selected(Integer preferred, List<Seed> candidates)

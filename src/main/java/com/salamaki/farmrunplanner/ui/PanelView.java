@@ -20,6 +20,8 @@ public class PanelView
 	/** Ready patches that can be anchors; filled in anchor mode. */
 	List<PatchRow> anchorCandidates;
 	List<String> notSeen;
+	/** Patches left out because they are still growing, soonest first. */
+	List<String> growing;
 	List<String> items;
 	List<String> warnings;
 	List<String> missingFromInventory;
@@ -70,6 +72,6 @@ public class PanelView
 	public static PanelView message(String notice)
 	{
 		return new PanelView(List.of(notice), RunMode.EVERYTHING_READY, "", false, false, "", List.of(), List.of(), List.of(),
-			List.of(), List.of(), List.of(), List.of(), List.of(), "");
+			List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), "");
 	}
 }

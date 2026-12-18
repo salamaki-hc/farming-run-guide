@@ -17,6 +17,8 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.SwingConstants;
+import javax.swing.plaf.basic.BasicArrowButton;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
@@ -83,7 +85,7 @@ public class FarmRunPanel extends PluginPanel
 			put(wrap("Tick the patches this run is for. Nearby ready patches are added for you.", MUTED));
 			for (PanelView.PatchRow p : view.getAnchorCandidates())
 			{
-				JCheckBox box = new JCheckBox(p.getText(), p.isAnchor());
+				JCheckBox box = new JCheckBox(wrapped(p.getText()), p.isAnchor());
 				box.addActionListener(e -> actions.setAnchor(p.getPatchId(), box.isSelected()));
 				put(box);
 			}
@@ -93,7 +95,7 @@ public class FarmRunPanel extends PluginPanel
 			put(heading("Left out"));
 			for (PanelView.PatchRow p : view.getExcluded())
 			{
-				JCheckBox box = new JCheckBox(p.getText(), false);
+				JCheckBox box = new JCheckBox(wrapped(p.getText()), false);
 				box.addActionListener(e -> actions.setExcluded(p.getPatchId(), !box.isSelected()));
 				put(box);
 			}
@@ -116,6 +118,11 @@ public class FarmRunPanel extends PluginPanel
 			{
 				put(seedChoice(row));
 			}
+		}
+		if (!view.getGrowing().isEmpty())
+		{
+			put(heading("Growing"));
+			view.getGrowing().forEach(g -> put(wrap(g, MUTED)));
 		}
 		if (!view.getNotSeen().isEmpty())
 		{
@@ -161,8 +168,8 @@ public class FarmRunPanel extends PluginPanel
 		label.setForeground(Color.WHITE);
 		p.add(label, BorderLayout.CENTER);
 		JPanel arrows = row();
-		arrows.add(smallButton("\u25B2", "Move earlier in the route", () -> actions.moveStop(stop.getStopId(), true)));
-		arrows.add(smallButton("\u25BC", "Move later in the route", () -> actions.moveStop(stop.getStopId(), false)));
+		arrows.add(arrowButton(SwingConstants.NORTH, "Move earlier in the route", () -> actions.moveStop(stop.getStopId(), true)));
+		arrows.add(arrowButton(SwingConstants.SOUTH, "Move later in the route", () -> actions.moveStop(stop.getStopId(), false)));
 		p.add(arrows, BorderLayout.EAST);
 		return p;
 	}
@@ -170,7 +177,7 @@ public class FarmRunPanel extends PluginPanel
 	private JComponent patchRow(PanelView.PatchRow patch)
 	{
 		String text = patch.getText() + (patch.isAddOn() ? " (add-on)" : "") + (patch.isAnchor() ? " (anchor)" : "");
-		JCheckBox box = new JCheckBox(text, true);
+		JCheckBox box = new JCheckBox(wrapped(text), true);
 		box.setToolTipText("Untick to leave this patch out");
 		box.addActionListener(e -> actions.setExcluded(patch.getPatchId(), !box.isSelected()));
 		return box;
@@ -252,12 +259,20 @@ public class FarmRunPanel extends PluginPanel
 		return b;
 	}
 
-	private static JButton smallButton(String text, String tooltip, Runnable action)
+	private static JButton arrowButton(int direction, String tooltip, Runnable action)
 	{
-		JButton b = button(text, action);
+		BasicArrowButton b = new BasicArrowButton(direction, ColorScheme.DARKER_GRAY_COLOR, ColorScheme.MEDIUM_GRAY_COLOR,
+			Color.WHITE, ColorScheme.MEDIUM_GRAY_COLOR);
+		b.setPreferredSize(new java.awt.Dimension(18, 18));
 		b.setToolTipText(tooltip);
-		b.setMargin(new java.awt.Insets(0, 3, 0, 3));
+		b.addActionListener(e -> action.run());
 		return b;
+	}
+
+	/** Checkbox text wraps inside the panel instead of being cut off. */
+	private static String wrapped(String text)
+	{
+		return "<html><body style='width:170px'>" + esc(text) + "</body></html>";
 	}
 
 	private static String esc(String s)
