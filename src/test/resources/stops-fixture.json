@@ -1,0 +1,28 @@
+{
+  "stops": [
+    {
+      "id": "b", "name": "Stop B", "routeOrder": 2, "arrivalPoint": [3000, 3000, 0],
+      "patches": [
+        {"id": "b-tree", "name": "B tree", "type": "TREE", "regionId": 12345, "varbit": 4771, "location": [3001, 3001, 0]}
+      ],
+      "arrivals": [
+        {"id": "b-tab", "label": "B tablet", "kind": "ITEM", "itemIds": [8007]},
+        {"id": "b-walk", "label": "Walk from A", "kind": "WALK", "walkFromStopId": "a"}
+      ],
+      "walkLinks": []
+    },
+    {
+      "id": "a", "name": "Stop A", "routeOrder": 1, "arrivalPoint": [2800, 3400, 0],
+      "patches": [
+        {"id": "a-herb", "name": "A herb", "type": "HERB", "regionId": 11062, "varbit": 4774, "location": [2813, 3463, 0]},
+        {"id": "a-fruit", "name": "A fruit tree", "type": "FRUIT_TREE", "regionId": 11062, "varbit": 4771, "location": [2860, 3433, 0],
+         "protectedBy": {"kind": "QUEST", "key": "EADGARS_RUSE", "amount": 0}}
+      ],
+      "arrivals": [
+        {"id": "a-spell", "label": "Camelot Teleport", "kind": "SPELL", "runes": {"563": 1, "556": 5},
+         "requirements": [{"kind": "SKILL", "key": "MAGIC", "amount": 45}]}
+      ],
+      "walkLinks": [{"toStopId": "b", "tiles": 25}]
+    }
+  ]
+}
