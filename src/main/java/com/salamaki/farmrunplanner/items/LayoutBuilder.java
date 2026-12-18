@@ -13,6 +13,41 @@ public final class LayoutBuilder
 	{
 	}
 
+	public static int[] layout(ItemPlan plan, LayoutStyle style)
+	{
+		return style == LayoutStyle.ZIGZAG ? zigZag(plan) : layout(plan);
+	}
+
+	/**
+	 * Worn items fill a two-row block top, bottom, top, bottom left to right; everything else
+	 * continues the same way from the next block, carrying into further blocks when one is full.
+	 */
+	static int[] zigZag(ItemPlan plan)
+	{
+		List<List<Integer>> sections = sections(plan);
+		List<Integer> worn = sections.get(0);
+		List<Integer> inventory = new ArrayList<>();
+		sections.subList(1, sections.size()).forEach(inventory::addAll);
+		int block = 2 * COLUMNS;
+		int wornBlocks = (worn.size() + block - 1) / block;
+		int inventoryBlocks = (inventory.size() + block - 1) / block;
+		int[] layout = new int[(wornBlocks + inventoryBlocks) * block];
+		Arrays.fill(layout, -1);
+		place(layout, worn, 0);
+		place(layout, inventory, wornBlocks * block);
+		return layout;
+	}
+
+	private static void place(int[] layout, List<Integer> items, int base)
+	{
+		int block = 2 * COLUMNS;
+		for (int i = 0; i < items.size(); i++)
+		{
+			int j = i % block;
+			layout[base + (i / block) * block + (j % 2) * COLUMNS + j / 2] = items.get(i);
+		}
+	}
+
 	public static int[] layout(ItemPlan plan)
 	{
 		List<List<Integer>> sections = sections(plan);

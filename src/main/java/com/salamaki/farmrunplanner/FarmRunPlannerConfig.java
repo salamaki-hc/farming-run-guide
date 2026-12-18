@@ -1,5 +1,6 @@
 package com.salamaki.farmrunplanner;
 
+import com.salamaki.farmrunplanner.items.LayoutStyle;
 import com.salamaki.farmrunplanner.run.RunSettingsStore;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
@@ -70,6 +71,14 @@ public interface FarmRunPlannerConfig extends Config
 	default int readyWindowMinutes()
 	{
 		return 10;
+	}
+
+	@ConfigItem(keyName = "bankLayout", name = "Bank tab layout",
+		description = "Zig-zag: worn items in one two-row block, the inventory zig-zags from the third row. Rows: one row per group",
+		position = 13)
+	default LayoutStyle bankLayout()
+	{
+		return LayoutStyle.ZIGZAG;
 	}
 
 	@Range(min = 0, max = 300)

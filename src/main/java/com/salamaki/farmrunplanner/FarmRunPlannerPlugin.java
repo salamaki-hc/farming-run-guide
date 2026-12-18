@@ -891,7 +891,7 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			{
 				return;
 			}
-			bankTab.open(LayoutBuilder.layout(current), new HashSet<>(LayoutBuilder.itemsInOrder(current)));
+			bankTab.open(LayoutBuilder.layout(current, config.bankLayout()), new HashSet<>(LayoutBuilder.itemsInOrder(current)));
 			guide.setProgress(new RunProgress(currentPlan));
 			guideTick();
 			dirty = true;

@@ -17,7 +17,7 @@ Disease-free patches you have unlocked (Hosidius with the Kourend easy diary, Tr
 
 ## The bank tab
 
-Press **Start run** with your bank open and a "farm run" tab opens, numbered in withdraw order:
+Press **Start run** with your bank open and a "farm run" tab opens, numbered in withdraw order and laid out in zig-zag blocks by default:
 
 1. your worn kit,
 2. your first inventory row (rune pouch, secateurs, spade, coins),
@@ -51,6 +51,7 @@ Set your kit once with **Use my current setup** while wearing your gear with the
 | Protected patches | on | Add unlocked disease-free patches even when their type is off |
 | Ready within | 10 min | Include patches that will be ready this soon |
 | Add-on walk (tiles) | 120 | In anchor runs, how far from an anchor a ready patch can be and still be added |
+| Bank tab layout | Zig-zag | Zig-zag puts your worn items in one two-row block and zig-zags the rest from the third row, like Inventory Setups. Rows puts each group on its own rows |
 
 Run mode, anchors, left-out patches, route order, seed choices and your kit are set from the side panel and saved per account.
 

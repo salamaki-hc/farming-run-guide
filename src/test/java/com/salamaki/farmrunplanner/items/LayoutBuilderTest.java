@@ -2,6 +2,7 @@ package com.salamaki.farmrunplanner.items;
 
 import java.util.Arrays;
 import java.util.List;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
@@ -49,6 +50,53 @@ public class LayoutBuilderTest
 		assertEquals(16, layout.length);
 		assertEquals(9, layout[8]);
 		assertEquals(-1, layout[9]);
+	}
+
+	@Test
+	public void zigZagWornInFirstBlockInventoryFromRowThree()
+	{
+		ItemPlan p = new ItemPlan(List.of(1, 2, 3), List.of(11, 12),
+			List.of(new ItemLine(21, 1, false)), List.of(new ItemLine(31, 6, true)));
+
+		int[] layout = LayoutBuilder.layout(p, LayoutStyle.ZIGZAG);
+
+		assertEquals(32, layout.length);
+		assertEquals(1, layout[0]);
+		assertEquals(2, layout[8]);
+		assertEquals(3, layout[1]);
+		assertEquals(11, layout[16]);
+		assertEquals(12, layout[24]);
+		assertEquals(21, layout[17]);
+		assertEquals(31, layout[25]);
+		assertEquals(32 - 7, java.util.Arrays.stream(layout).filter(i -> i == -1).count());
+	}
+
+	@Test
+	public void zigZagCarriesIntoTheNextBlock()
+	{
+		List<Integer> inv = new java.util.ArrayList<>();
+		for (int i = 0; i < 17; i++)
+		{
+			inv.add(100 + i);
+		}
+		ItemPlan p = new ItemPlan(List.of(), inv, List.of(), List.of());
+
+		int[] layout = LayoutBuilder.layout(p, LayoutStyle.ZIGZAG);
+
+		assertEquals(32, layout.length);
+		assertEquals(100, layout[0]);
+		assertEquals(101, layout[8]);
+		assertEquals(114, layout[7]);
+		assertEquals(115, layout[15]);
+		assertEquals(116, layout[16]);
+	}
+
+	@Test
+	public void rowsStyleIsTheSectionLayout()
+	{
+		ItemPlan p = new ItemPlan(List.of(1, 2), List.of(11), List.of(), List.of());
+
+		assertArrayEquals(LayoutBuilder.layout(p), LayoutBuilder.layout(p, LayoutStyle.ROWS));
 	}
 
 	@Test
