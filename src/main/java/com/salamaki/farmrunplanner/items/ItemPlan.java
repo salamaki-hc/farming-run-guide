@@ -1,0 +1,89 @@
+package com.salamaki.farmrunplanner.items;
+
+import com.salamaki.farmrunplanner.account.AccountState;
+import com.salamaki.farmrunplanner.model.ArrivalKind;
+import com.salamaki.farmrunplanner.model.ArrivalMethod;
+import com.salamaki.farmrunplanner.model.PatchType;
+import com.salamaki.farmrunplanner.run.PlannedPatch;
+import com.salamaki.farmrunplanner.run.PlannedStop;
+import com.salamaki.farmrunplanner.run.RunPlan;
+import com.salamaki.farmrunplanner.seeds.SeedCatalog;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import lombok.Value;
+
+/** What to take: base kit, then teleport items in route order, then seeds in order of first use. */
+@Value
+public class ItemPlan
+{
+	static final int INVENTORY_SIZE = 28;
+
+	List<Integer> worn;
+	List<Integer> kitInventory;
+	List<ItemLine> teleports;
+	List<ItemLine> seeds;
+
+	public static ItemPlan of(RunPlan plan, BaseKit kit, AccountState account)
+	{
+		Set<Integer> kitItems = new HashSet<>(kit.getWorn());
+		kitItems.addAll(kit.getInventory());
+
+		Map<Integer, Integer> teleports = new LinkedHashMap<>();
+		Map<Integer, Integer> seeds = new LinkedHashMap<>();
+		for (PlannedStop stop : plan.getStops())
+		{
+			ArrivalMethod arrival = stop.getArrival();
+			if (arrival != null && arrival.getKind() == ArrivalKind.ITEM
+				&& arrival.getItemIds().stream().noneMatch(kitItems::contains))
+			{
+				int id = arrival.getItemIds().stream().filter(i -> account.count(i) > 0).findFirst()
+					.orElse(arrival.getItemIds().get(0));
+				if (TeleportItems.isConsumable(id))
+				{
+					teleports.merge(id, 1, Integer::sum);
+				}
+				else
+				{
+					teleports.putIfAbsent(id, 1);
+				}
+			}
+			for (PlannedPatch patch : stop.getPatches())
+			{
+				if (patch.getSeedItemId() != null)
+				{
+					seeds.merge(patch.getSeedItemId(), patch.getPatch().getType().seedsPerPatch(), Integer::sum);
+				}
+			}
+		}
+
+		List<ItemLine> teleportLines = new ArrayList<>();
+		teleports.forEach((id, qty) -> teleportLines.add(new ItemLine(id, qty, TeleportItems.isConsumable(id))));
+		List<ItemLine> seedLines = new ArrayList<>();
+		seeds.forEach((id, qty) -> seedLines.add(new ItemLine(id, qty, seedStacks(id))));
+		return new ItemPlan(kit.getWorn(), kit.getInventory(), teleportLines, seedLines);
+	}
+
+	/** Seeds stack in the inventory; saplings don't. */
+	private static boolean seedStacks(int itemId)
+	{
+		return SeedCatalog.byItemId(itemId)
+			.map(s -> s.getType() == PatchType.HERB || s.getType() == PatchType.ALLOTMENT || s.getType() == PatchType.FLOWER)
+			.orElse(true);
+	}
+
+	public int inventorySlots()
+	{
+		return kitInventory.size()
+			+ teleports.stream().mapToInt(ItemLine::slots).sum()
+			+ seeds.stream().mapToInt(ItemLine::slots).sum();
+	}
+
+	public boolean fitsInventory()
+	{
+		return inventorySlots() <= INVENTORY_SIZE;
+	}
+}
