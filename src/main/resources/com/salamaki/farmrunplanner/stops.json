@@ -1,0 +1,1691 @@
+{
+ "stops": [
+  {
+   "id": "farming-guild",
+   "name": "Farming Guild",
+   "routeOrder": 1,
+   "arrivalPoint": [
+    1249,
+    3718,
+    0
+   ],
+   "patches": [
+    {
+     "id": "farming-guild-herb",
+     "name": "Farming Guild herb",
+     "type": "HERB",
+     "regionId": 4922,
+     "varbit": 4775,
+     "location": [
+      1238,
+      3726,
+      0
+     ]
+    },
+    {
+     "id": "farming-guild-allotment-n",
+     "name": "Farming Guild allotment (north)",
+     "type": "ALLOTMENT",
+     "regionId": 4922,
+     "varbit": 4773,
+     "location": [
+      1265,
+      3734,
+      0
+     ],
+     "protectedBy": {
+      "kind": "QUEST",
+      "key": "A_NEW_LEAF",
+      "amount": 0
+     }
+    },
+    {
+     "id": "farming-guild-allotment-s",
+     "name": "Farming Guild allotment (south)",
+     "type": "ALLOTMENT",
+     "regionId": 4922,
+     "varbit": 4774,
+     "location": [
+      1265,
+      3727,
+      0
+     ],
+     "protectedBy": {
+      "kind": "QUEST",
+      "key": "A_NEW_LEAF",
+      "amount": 0
+     }
+    },
+    {
+     "id": "farming-guild-flower",
+     "name": "Farming Guild flower",
+     "type": "FLOWER",
+     "regionId": 4922,
+     "varbit": 7906,
+     "location": [
+      1260,
+      3725,
+      0
+     ]
+    },
+    {
+     "id": "farming-guild-tree",
+     "name": "Farming Guild tree",
+     "type": "TREE",
+     "regionId": 4922,
+     "varbit": 7905,
+     "location": [
+      1232,
+      3736,
+      0
+     ]
+    },
+    {
+     "id": "farming-guild-fruit-tree",
+     "name": "Farming Guild fruit tree",
+     "type": "FRUIT_TREE",
+     "regionId": 4922,
+     "varbit": 7909,
+     "location": [
+      1243,
+      3759,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "skills-necklace",
+     "label": "Skills necklace (Farming Guild)",
+     "kind": "ITEM",
+     "itemIds": [
+      11968,
+      11970,
+      11105,
+      11107,
+      11109,
+      11111
+     ],
+     "requirements": []
+    },
+    {
+     "id": "ring-cir",
+     "label": "Fairy ring CIR",
+     "kind": "FAIRY_RING",
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "FAIRYTALE_I__GROWING_PAINS",
+       "amount": 0
+      },
+      {
+       "kind": "ITEM",
+       "key": "772",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "hosidius",
+   "name": "Hosidius",
+   "routeOrder": 2,
+   "arrivalPoint": [
+    1740,
+    3550,
+    0
+   ],
+   "patches": [
+    {
+     "id": "hosidius-herb",
+     "name": "Hosidius herb",
+     "type": "HERB",
+     "regionId": 6967,
+     "varbit": 4774,
+     "location": [
+      1738,
+      3550,
+      0
+     ],
+     "protectedBy": {
+      "kind": "DIARY",
+      "key": "KOUREND_EASY",
+      "amount": 0
+     }
+    },
+    {
+     "id": "hosidius-allotment-ne",
+     "name": "Hosidius allotment (north east)",
+     "type": "ALLOTMENT",
+     "regionId": 6967,
+     "varbit": 4771,
+     "location": [
+      1735,
+      3557,
+      0
+     ],
+     "protectedBy": {
+      "kind": "DIARY",
+      "key": "KOUREND_EASY",
+      "amount": 0
+     }
+    },
+    {
+     "id": "hosidius-allotment-sw",
+     "name": "Hosidius allotment (south west)",
+     "type": "ALLOTMENT",
+     "regionId": 6967,
+     "varbit": 4772,
+     "location": [
+      1731,
+      3551,
+      0
+     ],
+     "protectedBy": {
+      "kind": "DIARY",
+      "key": "KOUREND_EASY",
+      "amount": 0
+     }
+    },
+    {
+     "id": "hosidius-flower",
+     "name": "Hosidius flower",
+     "type": "FLOWER",
+     "regionId": 6967,
+     "varbit": 4773,
+     "location": [
+      1734,
+      3554,
+      0
+     ],
+     "protectedBy": {
+      "kind": "DIARY",
+      "key": "KOUREND_EASY",
+      "amount": 0
+     }
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "kharedsts-memoirs",
+     "label": "Kharedst's memoirs or Book of the dead (Hosidius)",
+     "kind": "ITEM",
+     "itemIds": [
+      21760,
+      25818
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "CLIENT_OF_KOUREND",
+       "amount": 0
+      }
+     ]
+    },
+    {
+     "id": "xerics-talisman",
+     "label": "Xeric's talisman (Xeric's Glade)",
+     "kind": "ITEM",
+     "itemIds": [
+      13393
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "kastori",
+   "name": "Kastori",
+   "routeOrder": 3,
+   "arrivalPoint": [
+    1360,
+    3045,
+    0
+   ],
+   "patches": [
+    {
+     "id": "kastori-calquat",
+     "name": "Kastori calquat",
+     "type": "CALQUAT",
+     "regionId": 5423,
+     "varbit": 4771,
+     "location": [
+      1366,
+      3036,
+      0
+     ]
+    },
+    {
+     "id": "kastori-fruit-tree",
+     "name": "Kastori fruit tree",
+     "type": "FRUIT_TREE",
+     "regionId": 5423,
+     "varbit": 4772,
+     "location": [
+      1350,
+      3057,
+      0
+     ]
+    },
+    {
+     "id": "kastori-flower",
+     "name": "Kastori flower",
+     "type": "FLOWER",
+     "regionId": 5423,
+     "varbit": 4773,
+     "location": [
+      1355,
+      3050,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "civitas-tab",
+     "label": "Civitas illa Fortis teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      28824
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "TWILIGHTS_PROMISE",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "civitas",
+   "name": "Civitas illa Fortis",
+   "routeOrder": 4,
+   "arrivalPoint": [
+    1584,
+    3097,
+    0
+   ],
+   "patches": [
+    {
+     "id": "civitas-herb",
+     "name": "Civitas herb",
+     "type": "HERB",
+     "regionId": 6192,
+     "varbit": 4774,
+     "location": [
+      1582,
+      3094,
+      0
+     ]
+    },
+    {
+     "id": "civitas-allotment-n",
+     "name": "Civitas allotment (north)",
+     "type": "ALLOTMENT",
+     "regionId": 6192,
+     "varbit": 4771,
+     "location": [
+      1585,
+      3101,
+      0
+     ]
+    },
+    {
+     "id": "civitas-allotment-s",
+     "name": "Civitas allotment (south)",
+     "type": "ALLOTMENT",
+     "regionId": 6192,
+     "varbit": 4772,
+     "location": [
+      1585,
+      3093,
+      0
+     ]
+    },
+    {
+     "id": "civitas-flower",
+     "name": "Civitas flower",
+     "type": "FLOWER",
+     "regionId": 6192,
+     "varbit": 4773,
+     "location": [
+      1588,
+      3097,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "civitas-tab",
+     "label": "Civitas illa Fortis teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      28824
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "TWILIGHTS_PROMISE",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "avium-savannah",
+   "name": "Avium Savannah",
+   "routeOrder": 5,
+   "arrivalPoint": [
+    1687,
+    2975,
+    0
+   ],
+   "patches": [
+    {
+     "id": "avium-savannah-hardwood",
+     "name": "Avium Savannah hardwood",
+     "type": "HARDWOOD_TREE",
+     "regionId": 6702,
+     "varbit": 4771,
+     "location": [
+      1687,
+      2972,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "civitas-tab",
+     "label": "Civitas illa Fortis teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      28824
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "TWILIGHTS_PROMISE",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "auburnvale",
+   "name": "Auburnvale",
+   "routeOrder": 6,
+   "arrivalPoint": [
+    1366,
+    3316,
+    0
+   ],
+   "patches": [
+    {
+     "id": "auburnvale-tree",
+     "name": "Auburnvale tree",
+     "type": "TREE",
+     "regionId": 5427,
+     "varbit": 4771,
+     "location": [
+      1366,
+      3320,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "civitas-tab",
+     "label": "Civitas illa Fortis teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      28824
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "TWILIGHTS_PROMISE",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "falador",
+   "name": "Falador (south)",
+   "routeOrder": 7,
+   "arrivalPoint": [
+    3055,
+    3307,
+    0
+   ],
+   "patches": [
+    {
+     "id": "falador-herb",
+     "name": "Falador herb",
+     "type": "HERB",
+     "regionId": 12083,
+     "varbit": 4774,
+     "location": [
+      3058,
+      3311,
+      0
+     ]
+    },
+    {
+     "id": "falador-allotment-nw",
+     "name": "Falador allotment (north west)",
+     "type": "ALLOTMENT",
+     "regionId": 12083,
+     "varbit": 4771,
+     "location": [
+      3052,
+      3311,
+      0
+     ]
+    },
+    {
+     "id": "falador-allotment-se",
+     "name": "Falador allotment (south east)",
+     "type": "ALLOTMENT",
+     "regionId": 12083,
+     "varbit": 4772,
+     "location": [
+      3058,
+      3305,
+      0
+     ]
+    },
+    {
+     "id": "falador-flower",
+     "name": "Falador flower",
+     "type": "FLOWER",
+     "regionId": 12083,
+     "varbit": 4773,
+     "location": [
+      3054,
+      3307,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "explorers-ring",
+     "label": "Explorer's ring (cabbage patch)",
+     "kind": "ITEM",
+     "itemIds": [
+      13126,
+      13127,
+      13128
+     ],
+     "requirements": []
+    },
+    {
+     "id": "falador-spell",
+     "label": "Falador Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 1,
+      "556": 3,
+      "555": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 37
+      }
+     ]
+    },
+    {
+     "id": "falador-tab",
+     "label": "Falador teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      8009
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": [
+    {
+     "toStopId": "falador-park",
+     "tiles": 70
+    }
+   ]
+  },
+  {
+   "id": "falador-park",
+   "name": "Falador Park",
+   "routeOrder": 8,
+   "arrivalPoint": [
+    3004,
+    3376,
+    0
+   ],
+   "patches": [
+    {
+     "id": "falador-park-tree",
+     "name": "Falador Park tree",
+     "type": "TREE",
+     "regionId": 11828,
+     "varbit": 4771,
+     "location": [
+      3004,
+      3373,
+      0
+     ],
+     "protectedBy": {
+      "kind": "DIARY",
+      "key": "FALADOR_ELITE",
+      "amount": 0
+     }
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "falador-spell",
+     "label": "Falador Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 1,
+      "556": 3,
+      "555": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 37
+      }
+     ]
+    },
+    {
+     "id": "falador-tab",
+     "label": "Falador teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      8009
+     ],
+     "requirements": []
+    },
+    {
+     "id": "falador-park-walk",
+     "label": "Walk from previous stop",
+     "kind": "WALK",
+     "walkFromStopId": "falador"
+    }
+   ],
+   "walkLinks": [
+    {
+     "toStopId": "taverley",
+     "tiles": 80
+    }
+   ]
+  },
+  {
+   "id": "taverley",
+   "name": "Taverley",
+   "routeOrder": 9,
+   "arrivalPoint": [
+    2933,
+    3438,
+    0
+   ],
+   "patches": [
+    {
+     "id": "taverley-tree",
+     "name": "Taverley tree",
+     "type": "TREE",
+     "regionId": 11573,
+     "varbit": 4771,
+     "location": [
+      2936,
+      3438,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "taverley-walk",
+     "label": "Walk from previous stop",
+     "kind": "WALK",
+     "walkFromStopId": "falador-park"
+    },
+    {
+     "id": "falador-spell",
+     "label": "Falador Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 1,
+      "556": 3,
+      "555": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 37
+      }
+     ]
+    },
+    {
+     "id": "falador-tab",
+     "label": "Falador teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      8009
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "varrock",
+   "name": "Varrock",
+   "routeOrder": 10,
+   "arrivalPoint": [
+    3226,
+    3456,
+    0
+   ],
+   "patches": [
+    {
+     "id": "varrock-tree",
+     "name": "Varrock tree",
+     "type": "TREE",
+     "regionId": 12854,
+     "varbit": 4771,
+     "location": [
+      3229,
+      3459,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "varrock-spell",
+     "label": "Varrock Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 1,
+      "556": 3,
+      "554": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 25
+      }
+     ]
+    },
+    {
+     "id": "varrock-tab",
+     "label": "Varrock teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      8007
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "lumbridge",
+   "name": "Lumbridge",
+   "routeOrder": 11,
+   "arrivalPoint": [
+    3190,
+    3231,
+    0
+   ],
+   "patches": [
+    {
+     "id": "lumbridge-tree",
+     "name": "Lumbridge tree",
+     "type": "TREE",
+     "regionId": 12594,
+     "varbit": 4771,
+     "location": [
+      3193,
+      3231,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "lumbridge-spell",
+     "label": "Lumbridge Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 1,
+      "556": 3,
+      "557": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 31
+      }
+     ]
+    },
+    {
+     "id": "lumbridge-tab",
+     "label": "Lumbridge teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      8008
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "port-phasmatys",
+   "name": "Port Phasmatys",
+   "routeOrder": 12,
+   "arrivalPoint": [
+    3602,
+    3530,
+    0
+   ],
+   "patches": [
+    {
+     "id": "port-phasmatys-herb",
+     "name": "Port Phasmatys herb",
+     "type": "HERB",
+     "regionId": 14391,
+     "varbit": 4774,
+     "location": [
+      3605,
+      3529,
+      0
+     ]
+    },
+    {
+     "id": "port-phasmatys-allotment-nw",
+     "name": "Port Phasmatys allotment (north west)",
+     "type": "ALLOTMENT",
+     "regionId": 14391,
+     "varbit": 4771,
+     "location": [
+      3598,
+      3527,
+      0
+     ]
+    },
+    {
+     "id": "port-phasmatys-allotment-se",
+     "name": "Port Phasmatys allotment (south east)",
+     "type": "ALLOTMENT",
+     "regionId": 14391,
+     "varbit": 4772,
+     "location": [
+      3602,
+      3523,
+      0
+     ]
+    },
+    {
+     "id": "port-phasmatys-flower",
+     "name": "Port Phasmatys flower",
+     "type": "FLOWER",
+     "regionId": 14391,
+     "varbit": 4773,
+     "location": [
+      3601,
+      3525,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "ectophial",
+     "label": "Ectophial",
+     "kind": "ITEM",
+     "itemIds": [
+      4251,
+      4252
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "GHOSTS_AHOY",
+       "amount": 0
+      }
+     ]
+    },
+    {
+     "id": "morytania-legs",
+     "label": "Morytania legs (Ectofuntus)",
+     "kind": "ITEM",
+     "itemIds": [
+      13113,
+      13114,
+      13115
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "catherby",
+   "name": "Catherby",
+   "routeOrder": 13,
+   "arrivalPoint": [
+    2810,
+    3462,
+    0
+   ],
+   "patches": [
+    {
+     "id": "catherby-herb",
+     "name": "Catherby herb",
+     "type": "HERB",
+     "regionId": 11062,
+     "varbit": 4774,
+     "location": [
+      2813,
+      3463,
+      0
+     ]
+    },
+    {
+     "id": "catherby-allotment-n",
+     "name": "Catherby allotment (north)",
+     "type": "ALLOTMENT",
+     "regionId": 11062,
+     "varbit": 4771,
+     "location": [
+      2808,
+      3466,
+      0
+     ]
+    },
+    {
+     "id": "catherby-allotment-s",
+     "name": "Catherby allotment (south)",
+     "type": "ALLOTMENT",
+     "regionId": 11062,
+     "varbit": 4772,
+     "location": [
+      2808,
+      3458,
+      0
+     ]
+    },
+    {
+     "id": "catherby-flower",
+     "name": "Catherby flower",
+     "type": "FLOWER",
+     "regionId": 11062,
+     "varbit": 4773,
+     "location": [
+      2809,
+      3463,
+      0
+     ]
+    },
+    {
+     "id": "catherby-fruit-tree",
+     "name": "Catherby fruit tree",
+     "type": "FRUIT_TREE",
+     "regionId": 11317,
+     "varbit": 4771,
+     "location": [
+      2860,
+      3433,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "camelot-spell",
+     "label": "Camelot Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 1,
+      "556": 5
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 45
+      }
+     ]
+    },
+    {
+     "id": "camelot-tab",
+     "label": "Camelot teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      8010
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "ardougne",
+   "name": "Ardougne (north)",
+   "routeOrder": 14,
+   "arrivalPoint": [
+    2668,
+    3375,
+    0
+   ],
+   "patches": [
+    {
+     "id": "ardougne-herb",
+     "name": "Ardougne herb",
+     "type": "HERB",
+     "regionId": 10548,
+     "varbit": 4774,
+     "location": [
+      2670,
+      3374,
+      0
+     ]
+    },
+    {
+     "id": "ardougne-allotment-n",
+     "name": "Ardougne allotment (north)",
+     "type": "ALLOTMENT",
+     "regionId": 10548,
+     "varbit": 4771,
+     "location": [
+      2664,
+      3378,
+      0
+     ]
+    },
+    {
+     "id": "ardougne-allotment-s",
+     "name": "Ardougne allotment (south)",
+     "type": "ALLOTMENT",
+     "regionId": 10548,
+     "varbit": 4772,
+     "location": [
+      2666,
+      3370,
+      0
+     ]
+    },
+    {
+     "id": "ardougne-flower",
+     "name": "Ardougne flower",
+     "type": "FLOWER",
+     "regionId": 10548,
+     "varbit": 4773,
+     "location": [
+      2666,
+      3374,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "ardougne-cloak",
+     "label": "Ardougne cloak (farm teleport)",
+     "kind": "ITEM",
+     "itemIds": [
+      13122,
+      13123,
+      13124
+     ],
+     "requirements": []
+    },
+    {
+     "id": "ardougne-spell",
+     "label": "Ardougne Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 2,
+      "555": 2
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 51
+      },
+      {
+       "kind": "QUEST",
+       "key": "PLAGUE_CITY",
+       "amount": 0
+      }
+     ]
+    },
+    {
+     "id": "ardougne-tab",
+     "label": "Ardougne teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      8011
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "gnome-stronghold",
+   "name": "Gnome Stronghold",
+   "routeOrder": 15,
+   "arrivalPoint": [
+    2461,
+    3444,
+    0
+   ],
+   "patches": [
+    {
+     "id": "gnome-stronghold-tree",
+     "name": "Gnome Stronghold tree",
+     "type": "TREE",
+     "regionId": 9781,
+     "varbit": 4771,
+     "location": [
+      2436,
+      3415,
+      0
+     ]
+    },
+    {
+     "id": "gnome-stronghold-fruit-tree",
+     "name": "Gnome Stronghold fruit tree",
+     "type": "FRUIT_TREE",
+     "regionId": 9781,
+     "varbit": 4772,
+     "location": [
+      2475,
+      3446,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "gnome-stronghold-spirit-tree",
+     "label": "Spirit tree (Gnome Stronghold)",
+     "kind": "SPIRIT_TREE",
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "TREE_GNOME_VILLAGE",
+       "amount": 0
+      }
+     ]
+    },
+    {
+     "id": "royal-seed-pod",
+     "label": "Royal seed pod",
+     "kind": "ITEM",
+     "itemIds": [
+      19564
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "tree-gnome-village",
+   "name": "Tree Gnome Village",
+   "routeOrder": 16,
+   "arrivalPoint": [
+    2488,
+    3180,
+    0
+   ],
+   "patches": [
+    {
+     "id": "tree-gnome-village-fruit-tree",
+     "name": "Tree Gnome Village fruit tree",
+     "type": "FRUIT_TREE",
+     "regionId": 9777,
+     "varbit": 4771,
+     "location": [
+      2490,
+      3180,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "tree-gnome-village-spirit-tree",
+     "label": "Spirit tree (Tree Gnome Village)",
+     "kind": "SPIRIT_TREE",
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "TREE_GNOME_VILLAGE",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "lletya",
+   "name": "Lletya",
+   "routeOrder": 17,
+   "arrivalPoint": [
+    2346,
+    3165,
+    0
+   ],
+   "patches": [
+    {
+     "id": "lletya-fruit-tree",
+     "name": "Lletya fruit tree",
+     "type": "FRUIT_TREE",
+     "regionId": 9265,
+     "varbit": 4771,
+     "location": [
+      2346,
+      3162,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "teleport-crystal",
+     "label": "Teleport crystal (Lletya)",
+     "kind": "ITEM",
+     "itemIds": [
+      23946,
+      13102,
+      6099,
+      6100,
+      6101,
+      6102
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "prifddinas",
+   "name": "Prifddinas",
+   "routeOrder": 18,
+   "arrivalPoint": [
+    3290,
+    6098,
+    0
+   ],
+   "patches": [
+    {
+     "id": "prifddinas-allotment-n",
+     "name": "Prifddinas allotment (north)",
+     "type": "ALLOTMENT",
+     "regionId": 13151,
+     "varbit": 4771,
+     "location": [
+      3290,
+      6104,
+      0
+     ]
+    },
+    {
+     "id": "prifddinas-allotment-s",
+     "name": "Prifddinas allotment (south)",
+     "type": "ALLOTMENT",
+     "regionId": 13151,
+     "varbit": 4772,
+     "location": [
+      3290,
+      6094,
+      0
+     ]
+    },
+    {
+     "id": "prifddinas-flower",
+     "name": "Prifddinas flower",
+     "type": "FLOWER",
+     "regionId": 13151,
+     "varbit": 4773,
+     "location": [
+      3292,
+      6100,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "teleport-crystal-prif",
+     "label": "Teleport crystal (Prifddinas)",
+     "kind": "ITEM",
+     "itemIds": [
+      23946,
+      13102,
+      6099,
+      6100,
+      6101,
+      6102
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "SONG_OF_THE_ELVES",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "brimhaven",
+   "name": "Brimhaven",
+   "routeOrder": 19,
+   "arrivalPoint": [
+    2764,
+    3215,
+    0
+   ],
+   "patches": [
+    {
+     "id": "brimhaven-fruit-tree",
+     "name": "Brimhaven fruit tree",
+     "type": "FRUIT_TREE",
+     "regionId": 11058,
+     "varbit": 4771,
+     "location": [
+      2764,
+      3212,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "brimhaven-tab",
+     "label": "Brimhaven teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      11745
+     ],
+     "requirements": []
+    },
+    {
+     "id": "ardougne-spell",
+     "label": "Ardougne Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 2,
+      "555": 2
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 51
+      },
+      {
+       "kind": "QUEST",
+       "key": "PLAGUE_CITY",
+       "amount": 0
+      }
+     ]
+    },
+    {
+     "id": "brimhaven-walk",
+     "label": "Walk from previous stop",
+     "kind": "WALK",
+     "walkFromStopId": "tai-bwo-wannai"
+    }
+   ],
+   "walkLinks": [
+    {
+     "toStopId": "tai-bwo-wannai",
+     "tiles": 115
+    }
+   ]
+  },
+  {
+   "id": "tai-bwo-wannai",
+   "name": "Tai Bwo Wannai",
+   "routeOrder": 20,
+   "arrivalPoint": [
+    2795,
+    3104,
+    0
+   ],
+   "patches": [
+    {
+     "id": "tai-bwo-wannai-calquat",
+     "name": "Tai Bwo Wannai calquat",
+     "type": "CALQUAT",
+     "regionId": 11056,
+     "varbit": 4771,
+     "location": [
+      2796,
+      3101,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "tai-bwo-wannai-tab",
+     "label": "Tai Bwo Wannai teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      12409
+     ],
+     "requirements": []
+    },
+    {
+     "id": "ring-ckr",
+     "label": "Fairy ring CKR",
+     "kind": "FAIRY_RING",
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "FAIRYTALE_I__GROWING_PAINS",
+       "amount": 0
+      },
+      {
+       "kind": "ITEM",
+       "key": "772",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "tai-bwo-wannai-walk",
+     "label": "Walk from previous stop",
+     "kind": "WALK",
+     "walkFromStopId": "brimhaven"
+    }
+   ],
+   "walkLinks": [
+    {
+     "toStopId": "brimhaven",
+     "tiles": 115
+    }
+   ]
+  },
+  {
+   "id": "troll-stronghold",
+   "name": "Troll Stronghold",
+   "routeOrder": 21,
+   "arrivalPoint": [
+    2828,
+    3693,
+    0
+   ],
+   "patches": [
+    {
+     "id": "troll-stronghold-herb",
+     "name": "Troll Stronghold herb",
+     "type": "HERB",
+     "regionId": 11321,
+     "varbit": 4771,
+     "location": [
+      2826,
+      3694,
+      0
+     ],
+     "protectedBy": {
+      "kind": "QUEST",
+      "key": "MY_ARMS_BIG_ADVENTURE",
+      "amount": 0
+     }
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "stony-basalt",
+     "label": "Stony basalt",
+     "kind": "ITEM",
+     "itemIds": [
+      22601
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "MAKING_FRIENDS_WITH_MY_ARM",
+       "amount": 0
+      }
+     ]
+    },
+    {
+     "id": "trollheim-spell",
+     "label": "Trollheim Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 2,
+      "554": 2
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 61
+      },
+      {
+       "kind": "QUEST",
+       "key": "EADGARS_RUSE",
+       "amount": 0
+      }
+     ]
+    },
+    {
+     "id": "trollheim-tab",
+     "label": "Trollheim teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      11747
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "weiss",
+   "name": "Weiss",
+   "routeOrder": 22,
+   "arrivalPoint": [
+    2847,
+    3934,
+    0
+   ],
+   "patches": [
+    {
+     "id": "weiss-herb",
+     "name": "Weiss herb",
+     "type": "HERB",
+     "regionId": 11325,
+     "varbit": 4771,
+     "location": [
+      2847,
+      3931,
+      0
+     ],
+     "protectedBy": {
+      "kind": "QUEST",
+      "key": "MAKING_FRIENDS_WITH_MY_ARM",
+      "amount": 0
+     }
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "icy-basalt",
+     "label": "Icy basalt",
+     "kind": "ITEM",
+     "itemIds": [
+      22599
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "MAKING_FRIENDS_WITH_MY_ARM",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "harmony",
+   "name": "Harmony Island",
+   "routeOrder": 23,
+   "arrivalPoint": [
+    3791,
+    2840,
+    0
+   ],
+   "patches": [
+    {
+     "id": "harmony-herb",
+     "name": "Harmony Island herb",
+     "type": "HERB",
+     "regionId": 15148,
+     "varbit": 4772,
+     "location": [
+      3789,
+      2837,
+      0
+     ],
+     "protectedBy": {
+      "kind": "DIARY",
+      "key": "MORYTANIA_ELITE",
+      "amount": 0
+     }
+    },
+    {
+     "id": "harmony-allotment",
+     "name": "Harmony Island allotment",
+     "type": "ALLOTMENT",
+     "regionId": 15148,
+     "varbit": 4771,
+     "location": [
+      3794,
+      2836,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "harmony-tab",
+     "label": "Harmony Island teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      19625
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
+   "id": "fossil-island",
+   "name": "Fossil Island",
+   "routeOrder": 24,
+   "arrivalPoint": [
+    3706,
+    3838,
+    0
+   ],
+   "patches": [
+    {
+     "id": "fossil-island-hardwood-east",
+     "name": "Fossil Island hardwood (east)",
+     "type": "HARDWOOD_TREE",
+     "regionId": 14651,
+     "varbit": 4771,
+     "location": [
+      3709,
+      3836,
+      0
+     ]
+    },
+    {
+     "id": "fossil-island-hardwood-middle",
+     "name": "Fossil Island hardwood (middle)",
+     "type": "HARDWOOD_TREE",
+     "regionId": 14651,
+     "varbit": 4772,
+     "location": [
+      3706,
+      3833,
+      0
+     ]
+    },
+    {
+     "id": "fossil-island-hardwood-west",
+     "name": "Fossil Island hardwood (west)",
+     "type": "HARDWOOD_TREE",
+     "regionId": 14651,
+     "varbit": 4773,
+     "location": [
+      3702,
+      3837,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "digsite-pendant",
+     "label": "Digsite pendant (Fossil Island)",
+     "kind": "ITEM",
+     "itemIds": [
+      11190,
+      11191,
+      11192,
+      11193,
+      11194
+     ],
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "BONE_VOYAGE",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  }
+ ]
+}
