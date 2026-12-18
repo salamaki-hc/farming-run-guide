@@ -1,13 +1,750 @@
 package com.salamaki.farmrunplanner;
 
+import com.google.gson.Gson;
+import com.google.inject.Provides;
+import com.salamaki.farmrunplanner.account.AccountSnapshot;
+import com.salamaki.farmrunplanner.account.Availability;
+import com.salamaki.farmrunplanner.account.ClientAccountState;
+import com.salamaki.farmrunplanner.bank.FarmRunBankTab;
+import com.salamaki.farmrunplanner.data.StopDataLoader;
+import com.salamaki.farmrunplanner.items.BaseKit;
+import com.salamaki.farmrunplanner.items.InventoryCheck;
+import com.salamaki.farmrunplanner.items.ItemLine;
+import com.salamaki.farmrunplanner.items.ItemPlan;
+import com.salamaki.farmrunplanner.items.LayoutBuilder;
+import com.salamaki.farmrunplanner.model.Patch;
+import com.salamaki.farmrunplanner.model.PatchType;
+import com.salamaki.farmrunplanner.model.Requirement;
+import com.salamaki.farmrunplanner.model.RequirementKind;
+import com.salamaki.farmrunplanner.model.Stop;
+import com.salamaki.farmrunplanner.run.PlannedPatch;
+import com.salamaki.farmrunplanner.run.PlannedStop;
+import com.salamaki.farmrunplanner.run.RunBuilder;
+import com.salamaki.farmrunplanner.run.RunMode;
+import com.salamaki.farmrunplanner.run.RunPlan;
+import com.salamaki.farmrunplanner.run.RunSettings;
+import com.salamaki.farmrunplanner.run.RunSettingsStore;
+import com.salamaki.farmrunplanner.seeds.PlantableSource;
+import com.salamaki.farmrunplanner.seeds.Seed;
+import com.salamaki.farmrunplanner.seeds.SeedChooser;
+import com.salamaki.farmrunplanner.seeds.SeedPrefs;
+import com.salamaki.farmrunplanner.seeds.Shortfall;
+import com.salamaki.farmrunplanner.state.PatchStatus;
+import com.salamaki.farmrunplanner.state.ProfileConfig;
+import com.salamaki.farmrunplanner.state.TimeTrackingReader;
+import com.salamaki.farmrunplanner.ui.FarmRunPanel;
+import com.salamaki.farmrunplanner.ui.PanelActions;
+import com.salamaki.farmrunplanner.ui.PanelView;
+import com.salamaki.farmrunplanner.ui.WithdrawOrderOverlay;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import javax.inject.Inject;
+import javax.swing.SwingUtilities;
+import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.Client;
+import net.runelite.api.GameState;
+import net.runelite.api.Item;
+import net.runelite.api.ItemContainer;
+import net.runelite.api.Quest;
+import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
+import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.StatChanged;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.widgets.Widget;
+import net.runelite.client.callback.ClientThread;
+import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.PluginManager;
+import net.runelite.client.ui.ClientToolbar;
+import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.ui.overlay.OverlayManager;
 
+@Slf4j
 @PluginDescriptor(
 	name = "Farm Run Planner",
 	description = "Plans herb, tree and other farm runs, builds a bank tab in withdraw order and guides the route",
 	tags = {"farming", "farm run", "herb run", "tree run", "calquat", "bank tag", "shortest path", "ironman"}
 )
-public class FarmRunPlannerPlugin extends Plugin
+public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 {
+	private static final Set<String> WATCHED_GROUPS = Set.of("timetracking", "seedvaultkeeper", RunSettingsStore.GROUP, "runelite");
+
+	@Inject
+	private Client client;
+	@Inject
+	private ClientThread clientThread;
+	@Inject
+	private ConfigManager configManager;
+	@Inject
+	private FarmRunPlannerConfig config;
+	@Inject
+	private ClientToolbar clientToolbar;
+	@Inject
+	private OverlayManager overlayManager;
+	@Inject
+	private ItemManager itemManager;
+	@Inject
+	private PluginManager pluginManager;
+	@Inject
+	private Gson gson;
+	@Inject
+	private FarmRunBankTab bankTab;
+	@Inject
+	private WithdrawOrderOverlay withdrawOverlay;
+
+	private List<Stop> stops;
+	private Set<Quest> quests;
+	private RunSettingsStore store;
+	private TimeTrackingReader timeTracking;
+	private PlantableSource plantable;
+	private FarmRunPanel panel;
+	private NavigationButton navButton;
+
+	/** Client thread only. */
+	private Map<Integer, Integer> lastBank;
+	private boolean bankOpen;
+	private volatile boolean dirty;
+	private volatile RunPlan plan = RunPlan.empty();
+	private volatile ItemPlan items;
+
+	@Provides
+	FarmRunPlannerConfig provideConfig(ConfigManager configManager)
+	{
+		return configManager.getConfig(FarmRunPlannerConfig.class);
+	}
+
+	@Override
+	protected void startUp()
+	{
+		stops = StopDataLoader.load(gson, FarmRunPlannerPlugin.class.getResourceAsStream("stops.json"));
+		quests = questsIn(stops);
+		ProfileConfig profile = new ProfileConfig()
+		{
+			@Override
+			public String get(String group, String key)
+			{
+				return configManager.getRSProfileConfiguration(group, key);
+			}
+
+			@Override
+			public void set(String group, String key, String value)
+			{
+				configManager.setRSProfileConfiguration(group, key, value);
+			}
+		};
+		store = new RunSettingsStore(profile);
+		timeTracking = new TimeTrackingReader(profile);
+		plantable = new PlantableSource(profile);
+
+		panel = new FarmRunPanel(this);
+		navButton = NavigationButton.builder()
+			.tooltip("Farm Run Planner")
+			.icon(icon())
+			.priority(8)
+			.panel(panel)
+			.build();
+		clientToolbar.addNavigation(navButton);
+		overlayManager.add(withdrawOverlay);
+		dirty = true;
+	}
+
+	@Override
+	protected void shutDown()
+	{
+		clientToolbar.removeNavigation(navButton);
+		overlayManager.remove(withdrawOverlay);
+		clientThread.invoke(bankTab::close);
+		lastBank = null;
+		plan = RunPlan.empty();
+		items = null;
+	}
+
+	@Subscribe
+	public void onGameTick(GameTick tick)
+	{
+		boolean open = isBankOpen();
+		if (open != bankOpen)
+		{
+			bankOpen = open;
+			dirty = true;
+		}
+		if (dirty)
+		{
+			dirty = false;
+			recompute();
+		}
+	}
+
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		if (event.getGameState() == GameState.LOGIN_SCREEN || event.getGameState() == GameState.HOPPING)
+		{
+			if (event.getGameState() == GameState.LOGIN_SCREEN)
+			{
+				lastBank = null;
+			}
+			SwingUtilities.invokeLater(() -> panel.update(PanelView.message("Log in to plan a farm run.")));
+		}
+		dirty = true;
+	}
+
+	@Subscribe
+	public void onItemContainerChanged(ItemContainerChanged event)
+	{
+		int id = event.getContainerId();
+		if (id == InventoryID.BANK)
+		{
+			Map<Integer, Integer> bank = new HashMap<>();
+			for (Item item : event.getItemContainer().getItems())
+			{
+				if (item.getId() > 0 && item.getQuantity() > 0)
+				{
+					bank.merge(itemManager.canonicalize(item.getId()), item.getQuantity(), Integer::sum);
+				}
+			}
+			lastBank = bank;
+			dirty = true;
+		}
+		else if (id == InventoryID.INV || id == InventoryID.WORN)
+		{
+			dirty = true;
+		}
+	}
+
+	@Subscribe
+	public void onStatChanged(StatChanged event)
+	{
+		dirty = true;
+	}
+
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if (WATCHED_GROUPS.contains(event.getGroup()))
+		{
+			dirty = true;
+		}
+	}
+
+	private void recompute()
+	{
+		if (client.getGameState() != GameState.LOGGED_IN || client.getLocalPlayer() == null)
+		{
+			return;
+		}
+		long now = Instant.now().getEpochSecond();
+		Map<String, PatchStatus> statuses = timeTracking.read(stops, now);
+		AccountSnapshot account = ClientAccountState.capture(client, quests, lastBank);
+		RunSettings settings = store.loadRun(baseSettings());
+		SeedPrefs prefs = store.loadSeedPrefs();
+		BaseKit kit = store.loadBaseKit();
+		Optional<Set<Integer>> plantableSet = plantable.read();
+
+		RunPlan newPlan = RunBuilder.build(stops, statuses, settings, prefs, plantableSet, account, now);
+		ItemPlan newItems = ItemPlan.of(newPlan, kit, account);
+		RunPlan readyPlan = settings.getMode() == RunMode.ANCHORS
+			? RunBuilder.build(stops, statuses, settings.withMode(RunMode.EVERYTHING_READY).withTypes(EnumSet.allOf(PatchType.class))
+				.withExcludedPatches(Set.of()), prefs, plantableSet, account, now)
+			: RunPlan.empty();
+		plan = newPlan;
+		items = newItems;
+		withdrawOverlay.setOrder(LayoutBuilder.itemsInOrder(newItems));
+
+		PanelView view = buildView(newPlan, newItems, readyPlan, settings, prefs, kit, plantableSet, account, now);
+		SwingUtilities.invokeLater(() -> panel.update(view));
+	}
+
+	private RunSettings baseSettings()
+	{
+		Set<PatchType> types = EnumSet.noneOf(PatchType.class);
+		if (config.herbs())
+		{
+			types.add(PatchType.HERB);
+		}
+		if (config.allotments())
+		{
+			types.add(PatchType.ALLOTMENT);
+		}
+		if (config.flowers())
+		{
+			types.add(PatchType.FLOWER);
+		}
+		if (config.trees())
+		{
+			types.add(PatchType.TREE);
+		}
+		if (config.fruitTrees())
+		{
+			types.add(PatchType.FRUIT_TREE);
+		}
+		if (config.hardwoodTrees())
+		{
+			types.add(PatchType.HARDWOOD_TREE);
+		}
+		if (config.calquats())
+		{
+			types.add(PatchType.CALQUAT);
+		}
+		return RunSettings.defaults()
+			.withTypes(types)
+			.withIncludeProtected(config.includeProtected())
+			.withReadyWindowMinutes(config.readyWindowMinutes())
+			.withAddOnMaxTiles(config.addOnMaxTiles());
+	}
+
+	// ---- view ----
+
+	private PanelView buildView(RunPlan plan, ItemPlan items, RunPlan readyPlan, RunSettings settings, SeedPrefs prefs, BaseKit kit,
+		Optional<Set<Integer>> plantableSet, AccountSnapshot account, long now)
+	{
+		List<String> notices = new ArrayList<>();
+		if (!shortestPathEnabled())
+		{
+			notices.add("Enable the Shortest Path plugin to be guided between stops.");
+		}
+		if (!bankTab.bankTagsEnabled())
+		{
+			notices.add("Enable the Bank Tags plugin to get the farm run bank tab.");
+		}
+		if (plantableSet.isEmpty())
+		{
+			notices.add("Seed Vault Keeper has not shared its seed list, so every seed in your bank counts.");
+		}
+		if (!account.isBankKnown())
+		{
+			notices.add("Open your bank once so the plan knows what you have.");
+		}
+
+		String summary = plan.getStops().isEmpty()
+			? "Nothing to do right now."
+			: plan.getStops().size() + " stops, " + plan.patchCount() + " patches"
+				+ (settings.getMode() == RunMode.ANCHORS ? ", " + settings.getAnchors().size() + " anchors" : "");
+
+		List<PanelView.StopRow> stopRows = new ArrayList<>();
+		List<String> warnings = new ArrayList<>();
+		for (PlannedStop s : plan.getStops())
+		{
+			List<PanelView.PatchRow> rows = s.getPatches().stream()
+				.map(p -> new PanelView.PatchRow(p.getPatch().getId(), patchText(p, now), p.isAnchor(), p.isAddOn()))
+				.collect(Collectors.toList());
+			stopRows.add(new PanelView.StopRow(s.getStop().getId(), s.getStop().getName(), arrivalText(s), rows));
+			if (s.getArrival() == null)
+			{
+				warnings.add(s.getStop().getName() + ": no way there that you have unlocked.");
+			}
+		}
+		for (Shortfall f : plan.getShortfalls())
+		{
+			warnings.add(name(f.getItemId()) + ": need " + f.getNeeded() + ", have " + f.getHave() + ". The rest get the next best seed.");
+		}
+		if (!items.fitsInventory())
+		{
+			warnings.add("Inventory full: " + items.inventorySlots() + " of 28 slots.");
+		}
+
+		List<PanelView.PatchRow> excluded = new ArrayList<>();
+		List<PanelView.PatchRow> anchorCandidates = new ArrayList<>();
+		for (Stop s : stops)
+		{
+			for (Patch p : s.getPatches())
+			{
+				if (settings.getExcludedPatches().contains(p.getId()))
+				{
+					excluded.add(new PanelView.PatchRow(p.getId(), p.getName(), false, false));
+				}
+			}
+		}
+		for (PlannedStop s : readyPlan.getStops())
+		{
+			for (PlannedPatch p : s.getPatches())
+			{
+				anchorCandidates.add(new PanelView.PatchRow(p.getPatch().getId(), p.getPatch().getName(),
+					settings.getAnchors().contains(p.getPatch().getId()), false));
+			}
+		}
+
+		List<String> itemLines = new ArrayList<>();
+		if (!items.getWorn().isEmpty())
+		{
+			itemLines.add("Wear: " + names(items.getWorn()));
+		}
+		if (!items.getKitInventory().isEmpty())
+		{
+			itemLines.add("First row: " + names(items.getKitInventory()));
+		}
+		for (ItemLine l : items.getTeleports())
+		{
+			itemLines.add(l.getQuantity() + " x " + name(l.getItemId()));
+		}
+		for (ItemLine l : items.getSeeds())
+		{
+			itemLines.add(l.getQuantity() + " x " + name(l.getItemId()));
+		}
+
+		List<String> missing = new ArrayList<>();
+		if (bankOpen && !plan.getStops().isEmpty())
+		{
+			for (ItemLine l : InventoryCheck.missing(items, containerCounts(InventoryID.INV), wornIds()))
+			{
+				missing.add("Missing " + l.getQuantity() + " x " + name(l.getItemId()));
+			}
+			if (missing.isEmpty())
+			{
+				missing.add("You have everything.");
+			}
+		}
+
+		List<PanelView.SeedChoiceRow> seedRows = new ArrayList<>();
+		Map<PatchType, boolean[]> groups = new EnumMap<>(PatchType.class);
+		for (PlannedStop s : plan.getStops())
+		{
+			for (PlannedPatch p : s.getPatches())
+			{
+				boolean[] g = groups.computeIfAbsent(p.getPatch().getType(), t -> new boolean[2]);
+				g[p.getPatch().isProtectedPatch() ? 0 : 1] = true;
+			}
+		}
+		groups.forEach((type, g) ->
+		{
+			List<Seed> candidates = SeedChooser.candidates(type, plantableSet, account);
+			if (candidates.isEmpty())
+			{
+				return;
+			}
+			List<PanelView.SeedOption> options = candidates.stream()
+				.map(c -> new PanelView.SeedOption(c.getItemId(), c.getName())).collect(Collectors.toList());
+			if (g[0])
+			{
+				seedRows.add(new PanelView.SeedChoiceRow(type, label(type) + " (protected)", true, options,
+					selected(prefs.getProtectedChoice().get(type), candidates)));
+			}
+			if (g[1])
+			{
+				seedRows.add(new PanelView.SeedChoiceRow(type, label(type), false, options,
+					selected(prefs.getRegularChoice().get(type), candidates)));
+			}
+		});
+
+		String kitSummary = kit.getWorn().isEmpty() && kit.getInventory().isEmpty()
+			? "Not set. Put on your farm run gear and your first inventory row, then press the button."
+			: kit.getWorn().size() + " worn, " + kit.getInventory().size() + " in the first row.";
+
+		List<String> notSeen = plan.getNotSeen().stream().map(Patch::getName).collect(Collectors.toList());
+		return new PanelView(notices, settings.getMode(), summary, bankOpen, false, "", stopRows, excluded, anchorCandidates,
+			notSeen, itemLines, warnings, missing, seedRows, kitSummary);
+	}
+
+	private static int selected(Integer preferred, List<Seed> candidates)
+	{
+		if (preferred != null && candidates.stream().anyMatch(c -> c.getItemId() == preferred))
+		{
+			return preferred;
+		}
+		return candidates.get(0).getItemId();
+	}
+
+	private String patchText(PlannedPatch p, long now)
+	{
+		String status;
+		switch (p.getStatus().getCondition())
+		{
+			case HARVESTABLE:
+				status = "ready";
+				break;
+			case GROWING:
+				long mins = Math.max(1, (p.getStatus().getReadyAtEpochSec() - now + 59) / 60);
+				status = "ready in " + mins + " min";
+				break;
+			case DISEASED:
+				status = "diseased";
+				break;
+			case DEAD:
+				status = "dead";
+				break;
+			default:
+				status = "empty";
+				break;
+		}
+		String seed = p.getSeedItemId() == null ? "nothing to plant" : name(p.getSeedItemId());
+		return label(p.getPatch().getType()) + ": " + status + ", " + seed;
+	}
+
+	private static String arrivalText(PlannedStop s)
+	{
+		if (s.getArrival() == null)
+		{
+			return "No way there found";
+		}
+		String suffix = "";
+		if (s.getAvailability() == Availability.MISSING_ITEM)
+		{
+			suffix = " (not in your bank)";
+		}
+		else if (s.getAvailability() == Availability.MISSING_RUNES)
+		{
+			suffix = " (missing runes)";
+		}
+		else if (s.getAvailability() == Availability.BANK_UNKNOWN)
+		{
+			suffix = " (open your bank to check)";
+		}
+		return s.getArrival().getLabel() + suffix;
+	}
+
+	private static String label(PatchType type)
+	{
+		switch (type)
+		{
+			case HERB:
+				return "Herb";
+			case ALLOTMENT:
+				return "Allotment";
+			case FLOWER:
+				return "Flower";
+			case TREE:
+				return "Tree";
+			case FRUIT_TREE:
+				return "Fruit tree";
+			case HARDWOOD_TREE:
+				return "Hardwood";
+			default:
+				return "Calquat";
+		}
+	}
+
+	private String name(int itemId)
+	{
+		return itemManager.getItemComposition(itemId).getName();
+	}
+
+	private String names(List<Integer> ids)
+	{
+		return ids.stream().map(this::name).collect(Collectors.joining(", "));
+	}
+
+	// ---- client reads ----
+
+	private boolean isBankOpen()
+	{
+		Widget w = client.getWidget(InterfaceID.Bankmain.ITEMS);
+		return w != null && !w.isHidden();
+	}
+
+	private Map<Integer, Integer> containerCounts(int containerId)
+	{
+		Map<Integer, Integer> counts = new HashMap<>();
+		ItemContainer c = client.getItemContainer(containerId);
+		if (c != null)
+		{
+			for (Item i : c.getItems())
+			{
+				if (i.getId() > 0)
+				{
+					counts.merge(i.getId(), i.getQuantity(), Integer::sum);
+				}
+			}
+		}
+		return counts;
+	}
+
+	private Set<Integer> wornIds()
+	{
+		return containerCounts(InventoryID.WORN).keySet();
+	}
+
+	boolean shortestPathEnabled()
+	{
+		return pluginManager.getPlugins().stream()
+			.anyMatch(p -> p.getClass().getSimpleName().equals("ShortestPathPlugin") && pluginManager.isPluginEnabled(p));
+	}
+
+	private static Set<Quest> questsIn(List<Stop> stops)
+	{
+		Set<Quest> result = new HashSet<>();
+		List<Requirement> reqs = new ArrayList<>();
+		for (Stop s : stops)
+		{
+			s.getPatches().stream().filter(Patch::isProtectedPatch).forEach(p -> reqs.add(p.getProtectedBy()));
+			s.getArrivals().forEach(a -> reqs.addAll(a.getRequirements()));
+		}
+		for (Requirement r : reqs)
+		{
+			if (r.getKind() == RequirementKind.QUEST)
+			{
+				result.add(Quest.valueOf(r.getKey()));
+			}
+		}
+		return result;
+	}
+
+	// ---- panel actions (Swing thread) ----
+
+	private RunSettings storedRun()
+	{
+		return store.loadRun(baseSettings());
+	}
+
+	@Override
+	public void setMode(RunMode mode)
+	{
+		store.saveRun(storedRun().withMode(mode));
+		dirty = true;
+	}
+
+	@Override
+	public void setExcluded(String patchId, boolean excluded)
+	{
+		RunSettings s = storedRun();
+		Set<String> set = new LinkedHashSet<>(s.getExcludedPatches());
+		if (excluded)
+		{
+			set.add(patchId);
+		}
+		else
+		{
+			set.remove(patchId);
+		}
+		store.saveRun(s.withExcludedPatches(set));
+		dirty = true;
+	}
+
+	@Override
+	public void setAnchor(String patchId, boolean anchor)
+	{
+		RunSettings s = storedRun();
+		Set<String> set = new LinkedHashSet<>(s.getAnchors());
+		if (anchor)
+		{
+			set.add(patchId);
+		}
+		else
+		{
+			set.remove(patchId);
+		}
+		store.saveRun(s.withAnchors(set));
+		dirty = true;
+	}
+
+	@Override
+	public void moveStop(String stopId, boolean up)
+	{
+		RunSettings s = storedRun();
+		List<String> order = new ArrayList<>(s.getRouteOrder());
+		stops.stream().map(Stop::getId).filter(id -> !order.contains(id)).forEach(order::add);
+		List<String> planned = plan.getStops().stream().map(p -> p.getStop().getId()).collect(Collectors.toList());
+		int i = planned.indexOf(stopId);
+		int j = up ? i - 1 : i + 1;
+		if (i < 0 || j < 0 || j >= planned.size())
+		{
+			return;
+		}
+		String neighbour = planned.get(j);
+		order.remove(stopId);
+		int at = order.indexOf(neighbour);
+		order.add(up ? at : at + 1, stopId);
+		store.saveRun(s.withRouteOrder(order));
+		dirty = true;
+	}
+
+	@Override
+	public void setSeedChoice(PatchType type, boolean protectedGroup, int itemId)
+	{
+		SeedPrefs prefs = store.loadSeedPrefs();
+		Map<PatchType, Integer> p = new EnumMap<>(PatchType.class);
+		Map<PatchType, Integer> r = new EnumMap<>(PatchType.class);
+		p.putAll(prefs.getProtectedChoice());
+		r.putAll(prefs.getRegularChoice());
+		(protectedGroup ? p : r).put(type, itemId);
+		store.saveSeedPrefs(new SeedPrefs(p, r));
+		dirty = true;
+	}
+
+	@Override
+	public void captureKit()
+	{
+		clientThread.invoke(() ->
+		{
+			List<Integer> worn = new ArrayList<>(wornIds());
+			List<Integer> firstRow = new ArrayList<>();
+			ItemContainer inv = client.getItemContainer(InventoryID.INV);
+			if (inv != null)
+			{
+				for (int slot = 0; slot < 4; slot++)
+				{
+					Item item = inv.getItem(slot);
+					if (item != null && item.getId() > 0)
+					{
+						firstRow.add(item.getId());
+					}
+				}
+			}
+			store.saveBaseKit(new BaseKit(worn, firstRow));
+			dirty = true;
+		});
+	}
+
+	@Override
+	public void startRun()
+	{
+		clientThread.invoke(() ->
+		{
+			ItemPlan current = items;
+			if (current == null || !isBankOpen())
+			{
+				return;
+			}
+			bankTab.open(LayoutBuilder.layout(current), new HashSet<>(LayoutBuilder.itemsInOrder(current)));
+		});
+	}
+
+	@Override
+	public void endRun()
+	{
+	}
+
+	@Override
+	public void skipPatch()
+	{
+	}
+
+	@Override
+	public void skipStop()
+	{
+	}
+
+	private static BufferedImage icon()
+	{
+		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = img.createGraphics();
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		g.setColor(new Color(110, 70, 40));
+		g.fillRect(2, 11, 12, 4);
+		g.setColor(new Color(70, 170, 60));
+		g.fillRect(7, 4, 2, 8);
+		g.fillOval(2, 3, 6, 4);
+		g.fillOval(8, 1, 6, 4);
+		g.dispose();
+		return img;
+	}
 }

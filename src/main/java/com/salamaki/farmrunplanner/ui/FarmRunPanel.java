@@ -1,0 +1,267 @@
+package com.salamaki.farmrunplanner.ui;
+
+import com.salamaki.farmrunplanner.run.RunMode;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import net.runelite.client.ui.ColorScheme;
+import net.runelite.client.ui.FontManager;
+import net.runelite.client.ui.PluginPanel;
+
+/** The sidebar panel. Rebuilt from a {@link PanelView} on every update. Swing thread only. */
+public class FarmRunPanel extends PluginPanel
+{
+	private static final Color NOTICE = new Color(255, 170, 60);
+	private static final Color MUTED = ColorScheme.LIGHT_GRAY_COLOR;
+
+	private final PanelActions actions;
+	private final JPanel content = new JPanel();
+
+	public FarmRunPanel(PanelActions actions)
+	{
+		this.actions = actions;
+		setLayout(new BorderLayout());
+		content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+		add(content, BorderLayout.NORTH);
+		update(PanelView.message("Log in to plan a farm run."));
+	}
+
+	public void update(PanelView view)
+	{
+		content.removeAll();
+		put(title("Farm Run Planner"));
+		view.getNotices().forEach(n -> put(wrap(n, NOTICE)));
+
+		if (!view.getSummary().isEmpty() || view.isRunActive())
+		{
+			put(modeSwitch(view.getMode()));
+			content.add(Box.createVerticalStrut(6));
+			put(wrap(view.getSummary(), Color.WHITE));
+			if (view.isRunActive())
+			{
+				put(wrap(view.getRunProgress(), Color.GREEN));
+				put(buttons(button("Skip patch", actions::skipPatch), button("Skip stop", actions::skipStop), button("End run", actions::endRun)));
+			}
+			else
+			{
+				JButton start = button("Start run", actions::startRun);
+				start.setEnabled(view.isBankOpen() && !view.getStops().isEmpty());
+				start.setToolTipText(view.isBankOpen() ? "Open the farm run bank tab and start" : "Open your bank first");
+				put(buttons(start));
+			}
+		}
+
+		if (!view.getStops().isEmpty())
+		{
+			put(heading("Route"));
+			int n = 1;
+			for (PanelView.StopRow stop : view.getStops())
+			{
+				put(stopHeader(n++, stop));
+				for (PanelView.PatchRow patch : stop.getPatches())
+				{
+					put(patchRow(patch));
+				}
+			}
+		}
+		if (view.getMode() == RunMode.ANCHORS && !view.getAnchorCandidates().isEmpty())
+		{
+			put(heading("Anchors"));
+			put(wrap("Tick the patches this run is for. Nearby ready patches are added for you.", MUTED));
+			for (PanelView.PatchRow p : view.getAnchorCandidates())
+			{
+				JCheckBox box = new JCheckBox(p.getText(), p.isAnchor());
+				box.addActionListener(e -> actions.setAnchor(p.getPatchId(), box.isSelected()));
+				put(box);
+			}
+		}
+		if (!view.getExcluded().isEmpty())
+		{
+			put(heading("Left out"));
+			for (PanelView.PatchRow p : view.getExcluded())
+			{
+				JCheckBox box = new JCheckBox(p.getText(), false);
+				box.addActionListener(e -> actions.setExcluded(p.getPatchId(), !box.isSelected()));
+				put(box);
+			}
+		}
+		if (!view.getItems().isEmpty() || !view.getWarnings().isEmpty())
+		{
+			put(heading("Take from the bank"));
+			view.getWarnings().forEach(w -> put(wrap(w, NOTICE)));
+			view.getItems().forEach(i -> put(wrap(i, Color.WHITE)));
+			if (!view.getMissingFromInventory().isEmpty())
+			{
+				put(heading("Ready to leave?"));
+				view.getMissingFromInventory().forEach(m -> put(wrap(m, NOTICE)));
+			}
+		}
+		if (!view.getSeedChoices().isEmpty())
+		{
+			put(heading("Seeds"));
+			for (PanelView.SeedChoiceRow row : view.getSeedChoices())
+			{
+				put(seedChoice(row));
+			}
+		}
+		if (!view.getNotSeen().isEmpty())
+		{
+			put(heading("Not seen yet"));
+			put(wrap("Visit these once so Time Tracking knows their state: " + String.join(", ", view.getNotSeen()), MUTED));
+		}
+		if (!view.getKitSummary().isEmpty())
+		{
+			put(heading("Base kit"));
+			put(wrap(view.getKitSummary(), MUTED));
+			put(buttons(button("Use my current setup", actions::captureKit)));
+		}
+		content.revalidate();
+		content.repaint();
+	}
+
+	private void put(JComponent c)
+	{
+		c.setAlignmentX(Component.LEFT_ALIGNMENT);
+		content.add(c);
+	}
+
+	private JComponent modeSwitch(RunMode mode)
+	{
+		JRadioButton ready = new JRadioButton("Everything ready", mode == RunMode.EVERYTHING_READY);
+		JRadioButton anchors = new JRadioButton("Anchors", mode == RunMode.ANCHORS);
+		ButtonGroup group = new ButtonGroup();
+		group.add(ready);
+		group.add(anchors);
+		ready.addActionListener(e -> actions.setMode(RunMode.EVERYTHING_READY));
+		anchors.addActionListener(e -> actions.setMode(RunMode.ANCHORS));
+		JPanel p = row();
+		p.add(ready);
+		p.add(anchors);
+		return p;
+	}
+
+	private JComponent stopHeader(int n, PanelView.StopRow stop)
+	{
+		JPanel p = new JPanel(new BorderLayout());
+		p.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
+		JLabel label = new JLabel("<html><b>" + n + ". " + esc(stop.getTitle()) + "</b><br>" + esc(stop.getArrival()) + "</html>");
+		label.setForeground(Color.WHITE);
+		p.add(label, BorderLayout.CENTER);
+		JPanel arrows = row();
+		arrows.add(smallButton("\u25B2", "Move earlier in the route", () -> actions.moveStop(stop.getStopId(), true)));
+		arrows.add(smallButton("\u25BC", "Move later in the route", () -> actions.moveStop(stop.getStopId(), false)));
+		p.add(arrows, BorderLayout.EAST);
+		return p;
+	}
+
+	private JComponent patchRow(PanelView.PatchRow patch)
+	{
+		String text = patch.getText() + (patch.isAddOn() ? " (add-on)" : "") + (patch.isAnchor() ? " (anchor)" : "");
+		JCheckBox box = new JCheckBox(text, true);
+		box.setToolTipText("Untick to leave this patch out");
+		box.addActionListener(e -> actions.setExcluded(patch.getPatchId(), !box.isSelected()));
+		return box;
+	}
+
+	private JComponent seedChoice(PanelView.SeedChoiceRow row)
+	{
+		JPanel p = new JPanel(new BorderLayout());
+		JLabel label = new JLabel(row.getLabel());
+		label.setForeground(MUTED);
+		p.add(label, BorderLayout.NORTH);
+		JComboBox<PanelView.SeedOption> combo = new JComboBox<>(row.getOptions().toArray(new PanelView.SeedOption[0]));
+		for (PanelView.SeedOption o : row.getOptions())
+		{
+			if (o.getItemId() == row.getSelected())
+			{
+				combo.setSelectedItem(o);
+			}
+		}
+		combo.addActionListener(e ->
+		{
+			PanelView.SeedOption o = (PanelView.SeedOption) combo.getSelectedItem();
+			if (o != null && o.getItemId() != row.getSelected())
+			{
+				actions.setSeedChoice(row.getType(), row.isProtectedGroup(), o.getItemId());
+			}
+		});
+		p.add(combo, BorderLayout.CENTER);
+		return p;
+	}
+
+	private static JLabel title(String text)
+	{
+		JLabel l = new JLabel(text);
+		l.setFont(FontManager.getRunescapeBoldFont());
+		l.setForeground(Color.WHITE);
+		l.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
+		return l;
+	}
+
+	private static JLabel heading(String text)
+	{
+		JLabel l = new JLabel(text);
+		l.setFont(FontManager.getRunescapeBoldFont());
+		l.setForeground(ColorScheme.BRAND_ORANGE);
+		l.setBorder(BorderFactory.createEmptyBorder(10, 0, 2, 0));
+		return l;
+	}
+
+	private static JLabel wrap(String text, Color color)
+	{
+		JLabel l = new JLabel("<html><body style='width:190px'>" + esc(text) + "</body></html>");
+		l.setForeground(color);
+		l.setFont(l.getFont().deriveFont(Font.PLAIN));
+		return l;
+	}
+
+	private static JPanel row()
+	{
+		JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0));
+		p.setOpaque(false);
+		return p;
+	}
+
+	private static JPanel buttons(JButton... buttons)
+	{
+		JPanel p = row();
+		for (JButton b : buttons)
+		{
+			p.add(b);
+		}
+		return p;
+	}
+
+	private static JButton button(String text, Runnable action)
+	{
+		JButton b = new JButton(text);
+		b.addActionListener(e -> action.run());
+		return b;
+	}
+
+	private static JButton smallButton(String text, String tooltip, Runnable action)
+	{
+		JButton b = button(text, action);
+		b.setToolTipText(tooltip);
+		b.setMargin(new java.awt.Insets(0, 3, 0, 3));
+		return b;
+	}
+
+	private static String esc(String s)
+	{
+		return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+	}
+}
