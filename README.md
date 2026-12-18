@@ -52,6 +52,7 @@ Set your kit once with **Use my current setup** while wearing your gear with the
 | Ready within | 10 min | Include patches that will be ready this soon |
 | Add-on walk (tiles) | 120 | In anchor runs, how far from an anchor a ready patch can be and still be added |
 | Bank tab layout | Zig-zag | Zig-zag puts your worn items in one two-row block and zig-zags the rest from the third row, like Inventory Setups. Rows puts each group on its own rows |
+| Wait for compost | on | A planted patch counts as done only once Time Tracking has seen it composted |
 
 Run mode, anchors, left-out patches, route order, seed choices and your kit are set from the side panel and saved per account.
 

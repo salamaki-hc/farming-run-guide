@@ -103,12 +103,16 @@ public class StopDataIntegrityTest
 		patches().forEach(p -> assertNotNull(p.getId(), p.getType()));
 	}
 
+	/** Farming areas that span several regions: Time Tracking keys them by one region, the patch sits in another. */
+	private static final java.util.Map<String, Integer> OTHER_REGION = java.util.Map.of("great-conch-calquat", 12325);
+
 	@Test
 	public void patchLocationIsInItsTimeTrackingRegion()
 	{
 		for (Patch p : patches())
 		{
-			assertEquals(p.getId(), p.getRegionId(), p.getLocation().getRegionID());
+			int expected = OTHER_REGION.getOrDefault(p.getId(), p.getRegionId());
+			assertEquals(p.getId(), expected, p.getLocation().getRegionID());
 		}
 	}
 

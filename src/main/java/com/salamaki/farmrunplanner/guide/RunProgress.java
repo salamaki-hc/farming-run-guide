@@ -40,7 +40,11 @@ public class RunProgress
 		return currentStop().map(s -> s.getPatches().stream().anyMatch(p -> p.getPatch().getRegionId() == region)).orElse(false);
 	}
 
-	public void onPatchObserved(String patchId, PatchCondition condition, int stage)
+	/**
+	 * Report a patch's live state. {@code stages} is the crop's stage count; {@code composted} is whether
+	 * the patch is composted now (pass true when compost should not be waited for).
+	 */
+	public void onPatchObserved(String patchId, PatchCondition condition, int stage, int stages, boolean composted)
 	{
 		Optional<PlannedPatch> match = currentStop()
 			.flatMap(s -> s.getPatches().stream().filter(p -> p.getPatch().getId().equals(patchId)).findFirst());
@@ -49,17 +53,20 @@ public class RunProgress
 			return;
 		}
 		PlannedPatch patch = match.get();
+		boolean growing = condition == PatchCondition.GROWING;
+		// A grown tree reads as growing at its last stage until its health is checked.
+		boolean awaitingHealthCheck = growing && stages > 1 && stage == stages - 1;
 		boolean isDone;
 		if (patch.getSeedItemId() != null)
 		{
-			boolean replanted = condition == PatchCondition.GROWING && stage == 0;
-			boolean plantedElsewhere = condition == PatchCondition.GROWING && stage > 0
+			boolean replanted = growing && stage == 0;
+			boolean plantedBeforeArrival = growing && stage > 0 && !awaitingHealthCheck
 				&& patch.getStatus().getCondition() != PatchCondition.GROWING;
-			isDone = replanted || plantedElsewhere;
+			isDone = (replanted || plantedBeforeArrival) && composted;
 		}
 		else
 		{
-			isDone = condition == PatchCondition.EMPTY || condition == PatchCondition.GROWING;
+			isDone = condition == PatchCondition.EMPTY || (growing && !awaitingHealthCheck);
 		}
 		if (isDone)
 		{

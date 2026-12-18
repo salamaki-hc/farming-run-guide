@@ -153,8 +153,12 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 	private volatile ItemPlan items;
 	/** Planned item id to the owned id the bank tab uses for it. */
 	private volatile Map<Integer, Integer> resolvedIds = Map.of();
-	/** Farming patch objects in the scene, by "region.varbit". Client thread only. */
-	private final Map<String, GameObject> patchObjects = new HashMap<>();
+	/** Farming patch objects in the scene, by patch varbit. A patch can be several objects. Client thread only. */
+	private final Map<Integer, List<GameObject>> patchObjects = new HashMap<>();
+	/** How close (tiles) a patch object must be to the stored patch location to count as that patch. */
+	private static final int PATCH_MATCH_TILES = 40;
+	/** How close (tiles) the player must be to a patch to read its state. */
+	private static final int NEAR_PATCH_TILES = 20;
 	private Set<Integer> patchVarbits = Set.of();
 	/** The patch the guide last pointed at, to refresh the panel only when it changes. */
 	private String lastGuideKey;
@@ -246,31 +250,96 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 	@Subscribe
 	public void onGameObjectSpawned(GameObjectSpawned event)
 	{
-		String key = patchKey(event.getGameObject());
-		if (key != null)
+		int varbit = patchVarbit(event.getGameObject());
+		if (varbit != -1)
 		{
-			patchObjects.put(key, event.getGameObject());
+			patchObjects.computeIfAbsent(varbit, v -> new ArrayList<>()).add(event.getGameObject());
 		}
 	}
 
 	@Subscribe
 	public void onGameObjectDespawned(GameObjectDespawned event)
 	{
-		String key = patchKey(event.getGameObject());
-		if (key != null)
+		int varbit = patchVarbit(event.getGameObject());
+		if (varbit != -1)
 		{
-			patchObjects.remove(key, event.getGameObject());
+			List<GameObject> list = patchObjects.get(varbit);
+			if (list != null)
+			{
+				list.remove(event.getGameObject());
+			}
 		}
 	}
 
-	private String patchKey(GameObject object)
+	private int patchVarbit(GameObject object)
 	{
 		ObjectComposition def = client.getObjectDefinition(object.getId());
-		if (def == null || !patchVarbits.contains(def.getVarbitId()))
+		return def != null && patchVarbits.contains(def.getVarbitId()) ? def.getVarbitId() : -1;
+	}
+
+	/** Scene objects that make up this patch: same varbit, near its stored location. */
+	private List<GameObject> objectsFor(Patch patch)
+	{
+		List<GameObject> all = patchObjects.getOrDefault(patch.getVarbit(), List.of());
+		List<GameObject> result = new ArrayList<>();
+		for (GameObject o : all)
+		{
+			WorldPoint at = o.getWorldLocation();
+			if (at.getPlane() == patch.getLocation().getPlane() && at.distanceTo2D(patch.getLocation()) <= PATCH_MATCH_TILES)
+			{
+				result.add(o);
+			}
+		}
+		return result;
+	}
+
+	/** Close enough to read the patch's varbit: in its region, or near one of its objects. */
+	private boolean nearPatch(Patch patch, WorldPoint here)
+	{
+		if (here.getRegionID() == patch.getRegionId())
+		{
+			return true;
+		}
+		return objectsFor(patch).stream().anyMatch(o -> o.getWorldLocation().distanceTo2D(here) <= NEAR_PATCH_TILES);
+	}
+
+	/** The piece of the patch to outline: the one nearest the tool leprechaun, else nearest the player. */
+	private GameObject outlineFor(Patch patch, WorldPoint here)
+	{
+		List<GameObject> objects = objectsFor(patch);
+		if (objects.isEmpty())
 		{
 			return null;
 		}
-		return object.getWorldLocation().getRegionID() + "." + def.getVarbitId();
+		WorldPoint anchor = client.getTopLevelWorldView().npcs().stream()
+			.filter(n -> n.getName() != null && n.getName().equalsIgnoreCase("Tool Leprechaun"))
+			.map(n -> n.getWorldLocation())
+			.filter(l -> l.distanceTo2D(patch.getLocation()) <= PATCH_MATCH_TILES)
+			.min(java.util.Comparator.comparingInt(l -> l.distanceTo2D(here)))
+			.orElse(here);
+		return objects.stream().min(java.util.Comparator.comparingInt(o -> o.getWorldLocation().distanceTo2D(anchor))).orElse(null);
+	}
+
+	/** Where to send Shortest Path for an object: beside it, west of its middle, when it is bigger than a tile. */
+	private WorldPoint pathTarget(GameObject object)
+	{
+		if (object.sizeX() <= 1 && object.sizeY() <= 1)
+		{
+			return object.getWorldLocation();
+		}
+		net.runelite.api.Point min = object.getSceneMinLocation();
+		return WorldPoint.fromScene(client.getTopLevelWorldView(), min.getX() - 1, min.getY() + object.sizeY() / 2,
+			object.getWorldLocation().getPlane());
+	}
+
+	private boolean composted(Patch patch)
+	{
+		if (!config.waitForCompost())
+		{
+			return true;
+		}
+		String value = configManager.getRSProfileConfiguration("timetracking", patch.timeTrackingKey() + ".compost");
+		return value != null && !value.isEmpty();
 	}
 
 	// ---- the run ----
@@ -284,19 +353,15 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		{
 			return;
 		}
-		boolean atStop = progress.atStop(here);
-		if (atStop)
-		{
-			int region = here.getRegionID();
-			progress.currentStop().ifPresent(stop -> stop.getPatches().stream()
-				.filter(p -> p.getPatch().getRegionId() == region)
-				.forEach(p ->
-				{
-					PatchDecoder.Decoded d = PatchDecoder.decode(p.getPatch().getType(), client.getVarbitValue(p.getPatch().getVarbit()));
-					progress.onPatchObserved(p.getPatch().getId(), d.getCondition(), d.getStage());
-				}));
-			atStop = progress.atStop(here);
-		}
+		progress.currentStop().ifPresent(stop -> stop.getPatches().stream()
+			.filter(p -> nearPatch(p.getPatch(), here))
+			.forEach(p ->
+			{
+				PatchDecoder.Decoded d = PatchDecoder.decode(p.getPatch().getType(), client.getVarbitValue(p.getPatch().getVarbit()));
+				progress.onPatchObserved(p.getPatch().getId(), d.getCondition(), d.getStage(), d.getStages(), composted(p.getPatch()));
+			}));
+		boolean atStop = progress.atStop(here) || progress.currentStop()
+			.map(stop -> stop.getPatches().stream().anyMatch(p -> nearPatch(p.getPatch(), here))).orElse(false);
 		if (progress.finished())
 		{
 			stopGuiding();
@@ -306,9 +371,9 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		}
 		PlannedStop stop = progress.currentStop().get();
 		Optional<PlannedPatch> patch = progress.currentPatch();
-		GameObject patchObject = patch.map(p -> patchObjects.get(p.getPatch().timeTrackingKey())).orElse(null);
-		// Stored patch tiles are approximate; once the real patch is in the scene, aim at it.
-		patch.ifPresent(p -> shortestPath.pathTo(patchObject != null ? patchObject.getWorldLocation() : p.getPatch().getLocation()));
+		GameObject patchObject = patch.map(p -> outlineFor(p.getPatch(), here)).orElse(null);
+		// Stored patch tiles are approximate; once the real patch is in the scene, aim beside it.
+		patch.ifPresent(p -> shortestPath.pathTo(patchObject != null ? pathTarget(patchObject) : p.getPatch().getLocation()));
 		guide.setAtStop(atStop);
 		guide.setHighlightItems(progress.nextItemIds(atStop));
 		guide.setPatchObject(patchObject);

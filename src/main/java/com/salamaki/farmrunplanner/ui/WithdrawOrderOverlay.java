@@ -62,7 +62,11 @@ public class WithdrawOrderOverlay extends WidgetItemOverlay
 		if (amount > 0)
 		{
 			int have = inventory.getOrDefault(current.getIds()[pos], 0);
-			outlined(graphics, Math.min(have, amount) + "/" + amount, bounds.x + 1, y, have >= amount ? DONE : AMOUNT);
+			String text = Math.min(have, amount) + "/" + amount;
+			// A dark backing keeps the count readable over the item sprite.
+			graphics.setColor(new Color(0, 0, 0, 170));
+			graphics.fillRect(bounds.x, y - fm.getAscent(), fm.stringWidth(text) + 3, fm.getAscent() + 2);
+			outlined(graphics, text, bounds.x + 1, y, have >= amount ? DONE : AMOUNT);
 		}
 	}
 

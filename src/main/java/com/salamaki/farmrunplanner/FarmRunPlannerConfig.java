@@ -81,6 +81,13 @@ public interface FarmRunPlannerConfig extends Config
 		return LayoutStyle.ZIGZAG;
 	}
 
+	@ConfigItem(keyName = "waitForCompost", name = "Wait for compost",
+		description = "During a run, a planted patch counts as done only once Time Tracking has seen it composted", position = 14)
+	default boolean waitForCompost()
+	{
+		return true;
+	}
+
 	@Range(min = 0, max = 300)
 	@ConfigItem(keyName = "addOnMaxTiles", name = "Add-on walk (tiles)",
 		description = "In anchor runs, add ready patches at stops this many tiles' walk or less from an anchor", position = 12)

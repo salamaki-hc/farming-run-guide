@@ -47,11 +47,11 @@ public class RunProgressTest
 	public void advancesWhenPlanted()
 	{
 		assertEquals("port-herb", twoStops.currentPatch().get().getPatch().getId());
-		twoStops.onPatchObserved("port-herb", PatchCondition.HARVESTABLE, 0);
+		twoStops.onPatchObserved("port-herb", PatchCondition.HARVESTABLE, 0, 5, true);
 		assertEquals("port-herb", twoStops.currentPatch().get().getPatch().getId());
-		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 0);
+		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 0, 5, true);
 		assertEquals("port-flower", twoStops.currentPatch().get().getPatch().getId());
-		twoStops.onPatchObserved("port-flower", PatchCondition.GROWING, 0);
+		twoStops.onPatchObserved("port-flower", PatchCondition.GROWING, 0, 5, true);
 		assertEquals("cath", twoStops.currentStop().get().getStop().getId());
 		assertEquals(2, twoStops.stopNumber());
 		assertEquals(2, twoStops.stopCount());
@@ -61,16 +61,16 @@ public class RunProgressTest
 	public void harvestOnlyPatchDoneWhenEmptyOrGrowing()
 	{
 		twoStops.skipStop();
-		twoStops.onPatchObserved("cath-herb", PatchCondition.HARVESTABLE, 0);
+		twoStops.onPatchObserved("cath-herb", PatchCondition.HARVESTABLE, 0, 5, true);
 		assertFalse(twoStops.finished());
-		twoStops.onPatchObserved("cath-herb", PatchCondition.EMPTY, 0);
+		twoStops.onPatchObserved("cath-herb", PatchCondition.EMPTY, 0, 5, true);
 		assertTrue(twoStops.finished());
 	}
 
 	@Test
 	public void alreadyPlantedOnArrivalCountsDone()
 	{
-		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 2);
+		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 2, 5, true);
 		assertEquals("port-flower", twoStops.currentPatch().get().getPatch().getId());
 	}
 
@@ -78,28 +78,65 @@ public class RunProgressTest
 	public void patchExpectedToRipenIsNotDoneWhileStillGrowing()
 	{
 		RunProgress p = new RunProgress(new RunPlan(List.of(stop("a", SPELL, patch("ripening", 1, PatchCondition.GROWING, RANARR))), List.of(), List.of()));
-		p.onPatchObserved("ripening", PatchCondition.GROWING, 3);
+		p.onPatchObserved("ripening", PatchCondition.GROWING, 3, 5, true);
 		assertFalse(p.finished());
-		p.onPatchObserved("ripening", PatchCondition.HARVESTABLE, 0);
-		p.onPatchObserved("ripening", PatchCondition.GROWING, 0);
+		p.onPatchObserved("ripening", PatchCondition.HARVESTABLE, 0, 5, true);
+		p.onPatchObserved("ripening", PatchCondition.GROWING, 0, 5, true);
 		assertTrue(p.finished());
+	}
+
+	@Test
+	public void grownTreeAwaitingHealthCheckIsNotDone()
+	{
+		// A fully grown fruit tree reads as growing at its last stage until its health is checked.
+		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 6, 7, true);
+		assertEquals("port-herb", twoStops.currentPatch().get().getPatch().getId());
+		twoStops.onPatchObserved("port-herb", PatchCondition.HARVESTABLE, 0, 7, true);
+		twoStops.onPatchObserved("port-herb", PatchCondition.EMPTY, 0, 7, true);
+		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 0, 7, true);
+		assertEquals("port-flower", twoStops.currentPatch().get().getPatch().getId());
+	}
+
+	@Test
+	public void harvestOnlyTreeAwaitingHealthCheckIsNotDone()
+	{
+		twoStops.skipStop();
+		twoStops.onPatchObserved("cath-herb", PatchCondition.GROWING, 6, 7, true);
+		assertFalse(twoStops.finished());
+	}
+
+	@Test
+	public void plantedPatchWaitsForCompost()
+	{
+		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 0, 5, false);
+		assertEquals("port-herb", twoStops.currentPatch().get().getPatch().getId());
+		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 0, 5, true);
+		assertEquals("port-flower", twoStops.currentPatch().get().getPatch().getId());
+	}
+
+	@Test
+	public void runFinishesTheMomentTheLastPatchIsDone()
+	{
+		twoStops.skipStop();
+		twoStops.onPatchObserved("cath-herb", PatchCondition.EMPTY, 0, 5, false);
+		assertTrue(twoStops.finished());
 	}
 
 	@Test
 	public void deadPatchStaysCurrentUntilPlanted()
 	{
-		twoStops.onPatchObserved("port-herb", PatchCondition.DEAD, 2);
+		twoStops.onPatchObserved("port-herb", PatchCondition.DEAD, 2, 5, true);
 		assertEquals("port-herb", twoStops.currentPatch().get().getPatch().getId());
-		twoStops.onPatchObserved("port-herb", PatchCondition.EMPTY, 0);
+		twoStops.onPatchObserved("port-herb", PatchCondition.EMPTY, 0, 5, true);
 		assertEquals("port-herb", twoStops.currentPatch().get().getPatch().getId());
-		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 0);
+		twoStops.onPatchObserved("port-herb", PatchCondition.GROWING, 0, 5, true);
 		assertEquals("port-flower", twoStops.currentPatch().get().getPatch().getId());
 	}
 
 	@Test
 	public void observationsOfOtherStopsAreIgnored()
 	{
-		twoStops.onPatchObserved("cath-herb", PatchCondition.EMPTY, 0);
+		twoStops.onPatchObserved("cath-herb", PatchCondition.EMPTY, 0, 5, true);
 		assertEquals(1, twoStops.stopNumber());
 	}
 
