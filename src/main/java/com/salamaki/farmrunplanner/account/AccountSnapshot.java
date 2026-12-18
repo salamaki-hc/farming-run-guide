@@ -10,7 +10,7 @@ import net.runelite.api.Skill;
 
 /** An immutable copy of the account, taken on the client thread. */
 @Value
-@Builder
+@Builder(toBuilder = true)
 public class AccountSnapshot implements AccountState
 {
 	@Singular("questDone")
