@@ -55,7 +55,12 @@ public class FarmRunPanel extends PluginPanel
 			if (view.isRunActive())
 			{
 				put(wrap(view.getRunProgress(), Color.GREEN));
-				put(buttons(button("Skip patch", actions::skipPatch), button("Skip stop", actions::skipStop), button("End run", actions::endRun)));
+				JPanel controls = new JPanel(new java.awt.GridLayout(0, 1, 0, 4));
+				controls.setOpaque(false);
+				controls.add(button("Skip patch", actions::skipPatch));
+				controls.add(button("Skip stop", actions::skipStop));
+				controls.add(button("End run", actions::endRun));
+				put(controls);
 			}
 			else
 			{

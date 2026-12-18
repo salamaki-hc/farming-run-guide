@@ -15,6 +15,7 @@ import com.salamaki.farmrunplanner.guide.RunProgressOverlay;
 import com.salamaki.farmrunplanner.guide.ShortestPathClient;
 import com.salamaki.farmrunplanner.items.BaseKit;
 import com.salamaki.farmrunplanner.items.InventoryCheck;
+import com.salamaki.farmrunplanner.items.ItemResolver;
 import com.salamaki.farmrunplanner.items.ItemLine;
 import com.salamaki.farmrunplanner.items.ItemPlan;
 import com.salamaki.farmrunplanner.items.LayoutBuilder;
@@ -85,6 +86,7 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.ItemVariationMapping;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.PluginManager;
@@ -149,6 +151,8 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 	private volatile boolean dirty;
 	private volatile RunPlan plan = RunPlan.empty();
 	private volatile ItemPlan items;
+	/** Planned item id to the owned id the bank tab uses for it. */
+	private volatile Map<Integer, Integer> resolvedIds = Map.of();
 	/** Farming patch objects in the scene, by "region.varbit". Client thread only. */
 	private final Map<String, GameObject> patchObjects = new HashMap<>();
 	private Set<Integer> patchVarbits = Set.of();
@@ -419,7 +423,18 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			: RunPlan.empty();
 		plan = newPlan;
 		items = newItems;
-		withdrawOverlay.setOrder(LayoutBuilder.itemsInOrder(newItems));
+		List<Integer> planned = LayoutBuilder.itemsInOrder(newItems);
+		Set<Integer> owned = new HashSet<>(lastBank == null ? Set.of() : lastBank.keySet());
+		containerCounts(InventoryID.INV).keySet().forEach(id -> owned.add(itemManager.canonicalize(id)));
+		wornIds().forEach(id -> owned.add(itemManager.canonicalize(id)));
+		List<Integer> resolved = ItemResolver.resolve(planned, owned, ItemVariationMapping::map);
+		Map<Integer, Integer> map = new HashMap<>();
+		for (int i = 0; i < planned.size(); i++)
+		{
+			map.put(planned.get(i), resolved.get(i));
+		}
+		resolvedIds = map;
+		withdrawOverlay.setOrder(resolved);
 
 		PanelView view = buildView(newPlan, newItems, readyPlan, settings, prefs, kit, plantableSet, account, now, statuses);
 		SwingUtilities.invokeLater(() -> panel.update(view));
@@ -891,7 +906,15 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			{
 				return;
 			}
-			bankTab.open(LayoutBuilder.layout(current, config.bankLayout()), new HashSet<>(LayoutBuilder.itemsInOrder(current)));
+			Map<Integer, Integer> ids = resolvedIds;
+			int[] layout = LayoutBuilder.layout(current, config.bankLayout());
+			for (int i = 0; i < layout.length; i++)
+			{
+				layout[i] = ids.getOrDefault(layout[i], layout[i]);
+			}
+			Set<Integer> tabItems = new HashSet<>();
+			LayoutBuilder.itemsInOrder(current).forEach(id -> tabItems.add(ids.getOrDefault(id, id)));
+			bankTab.open(layout, tabItems);
 			guide.setProgress(new RunProgress(currentPlan));
 			guideTick();
 			dirty = true;
