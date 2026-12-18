@@ -434,10 +434,20 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			map.put(planned.get(i), resolved.get(i));
 		}
 		resolvedIds = map;
-		withdrawOverlay.setOrder(resolved);
 
 		PanelView view = buildView(newPlan, newItems, readyPlan, settings, prefs, kit, plantableSet, account, now, statuses);
 		SwingUtilities.invokeLater(() -> panel.update(view));
+	}
+
+	private LayoutBuilder.Tab resolvedTab(ItemPlan plan, Map<Integer, Integer> ids)
+	{
+		LayoutBuilder.Tab tab = LayoutBuilder.tab(plan, config.bankLayout());
+		int[] resolved = tab.getIds().clone();
+		for (int i = 0; i < resolved.length; i++)
+		{
+			resolved[i] = ids.getOrDefault(resolved[i], resolved[i]);
+		}
+		return new LayoutBuilder.Tab(resolved, tab.getNumbers(), tab.getAmounts());
 	}
 
 	private RunSettings baseSettings()
@@ -562,10 +572,9 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		{
 			itemLines.add(l.getQuantity() + " x " + name(l.getItemId()));
 		}
-		for (ItemLine l : items.getSeeds())
-		{
-			itemLines.add(l.getQuantity() + " x " + name(l.getItemId()));
-		}
+		Map<Integer, Integer> seedTotals = new java.util.LinkedHashMap<>();
+		items.getSeeds().forEach(l -> seedTotals.merge(l.getItemId(), l.getQuantity(), Integer::sum));
+		seedTotals.forEach((id, qty) -> itemLines.add(qty + " x " + name(id)));
 
 		List<String> missing = new ArrayList<>();
 		if (bankOpen && !plan.getStops().isEmpty())
@@ -906,15 +915,17 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			{
 				return;
 			}
-			Map<Integer, Integer> ids = resolvedIds;
-			int[] layout = LayoutBuilder.layout(current, config.bankLayout());
-			for (int i = 0; i < layout.length; i++)
-			{
-				layout[i] = ids.getOrDefault(layout[i], layout[i]);
-			}
+			LayoutBuilder.Tab tab = resolvedTab(current, resolvedIds);
 			Set<Integer> tabItems = new HashSet<>();
-			LayoutBuilder.itemsInOrder(current).forEach(id -> tabItems.add(ids.getOrDefault(id, id)));
-			bankTab.open(layout, tabItems);
+			for (int id : tab.getIds())
+			{
+				if (id > 0)
+				{
+					tabItems.add(id);
+				}
+			}
+			withdrawOverlay.setTab(tab);
+			bankTab.open(tab.getIds(), tabItems);
 			guide.setProgress(new RunProgress(currentPlan));
 			guideTick();
 			dirty = true;

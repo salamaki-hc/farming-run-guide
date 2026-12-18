@@ -3,91 +3,132 @@ package com.salamaki.farmrunplanner.items;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import lombok.Value;
 
-/** The bank tab layout: worn kit, kit inventory row, teleports, seeds; each section starts on a new 8-wide row. */
+/**
+ * The bank tab layout: worn kit, kit inventory row, teleports, seeds, in withdraw order. Every slot is one
+ * click: a sapling used at three stops takes three slots, each where it is used.
+ */
 public final class LayoutBuilder
 {
 	static final int COLUMNS = 8;
+	private static final int BLOCK = 2 * COLUMNS;
 
 	private LayoutBuilder()
 	{
 	}
 
-	public static int[] layout(ItemPlan plan, LayoutStyle style)
+	/** One tab: per position the item id (-1 empty), withdraw number (0 none) and amount to take (0: just one). */
+	@Value
+	public static class Tab
 	{
-		return style == LayoutStyle.ZIGZAG ? zigZag(plan) : layout(plan);
+		int[] ids;
+		int[] numbers;
+		int[] amounts;
 	}
 
-	/**
-	 * Worn items fill a two-row block top, bottom, top, bottom left to right; everything else
-	 * continues the same way from the next block, carrying into further blocks when one is full.
-	 */
-	static int[] zigZag(ItemPlan plan)
+	@Value
+	private static class Entry
 	{
-		List<List<Integer>> sections = sections(plan);
-		List<Integer> worn = sections.get(0);
-		List<Integer> inventory = new ArrayList<>();
-		sections.subList(1, sections.size()).forEach(inventory::addAll);
-		int block = 2 * COLUMNS;
-		int wornBlocks = (worn.size() + block - 1) / block;
-		int inventoryBlocks = (inventory.size() + block - 1) / block;
-		int[] layout = new int[(wornBlocks + inventoryBlocks) * block];
-		Arrays.fill(layout, -1);
-		place(layout, worn, 0);
-		place(layout, inventory, wornBlocks * block);
-		return layout;
-	}
-
-	private static void place(int[] layout, List<Integer> items, int base)
-	{
-		int block = 2 * COLUMNS;
-		for (int i = 0; i < items.size(); i++)
-		{
-			int j = i % block;
-			layout[base + (i / block) * block + (j % 2) * COLUMNS + j / 2] = items.get(i);
-		}
+		int itemId;
+		int amount;
 	}
 
 	public static int[] layout(ItemPlan plan)
 	{
-		List<List<Integer>> sections = sections(plan);
-		int rows = 0;
-		for (List<Integer> s : sections)
-		{
-			rows += (s.size() + COLUMNS - 1) / COLUMNS;
-		}
-		int[] layout = new int[rows * COLUMNS];
-		Arrays.fill(layout, -1);
-		int pos = 0;
-		for (List<Integer> s : sections)
-		{
-			if (s.isEmpty())
-			{
-				continue;
-			}
-			for (int i = 0; i < s.size(); i++)
-			{
-				layout[pos + i] = s.get(i);
-			}
-			pos += ((s.size() + COLUMNS - 1) / COLUMNS) * COLUMNS;
-		}
-		return layout;
+		return tab(plan, LayoutStyle.ROWS).getIds();
 	}
 
-	/** Every item to withdraw, in withdraw order. */
+	public static int[] layout(ItemPlan plan, LayoutStyle style)
+	{
+		return tab(plan, style).getIds();
+	}
+
+	public static Tab tab(ItemPlan plan, LayoutStyle style)
+	{
+		List<List<Entry>> sections = sections(plan);
+		List<List<Entry>> groups = new ArrayList<>();
+		if (style == LayoutStyle.ZIGZAG)
+		{
+			// Worn items in one block, everything else zig-zags from the next block.
+			groups.add(sections.get(0));
+			List<Entry> inventory = new ArrayList<>();
+			sections.subList(1, sections.size()).forEach(inventory::addAll);
+			groups.add(inventory);
+		}
+		else
+		{
+			groups.addAll(sections);
+		}
+
+		int unit = style == LayoutStyle.ZIGZAG ? BLOCK : COLUMNS;
+		int size = 0;
+		for (List<Entry> g : groups)
+		{
+			size += (g.size() + unit - 1) / unit * unit;
+		}
+		int[] ids = new int[size];
+		int[] numbers = new int[size];
+		int[] amounts = new int[size];
+		Arrays.fill(ids, -1);
+
+		int base = 0;
+		int number = 1;
+		for (List<Entry> g : groups)
+		{
+			for (int i = 0; i < g.size(); i++)
+			{
+				int pos = style == LayoutStyle.ZIGZAG ? base + zigZag(i) : base + i;
+				ids[pos] = g.get(i).getItemId();
+				numbers[pos] = number++;
+				amounts[pos] = g.get(i).getAmount();
+			}
+			base += (g.size() + unit - 1) / unit * unit;
+		}
+		return new Tab(ids, numbers, amounts);
+	}
+
+	/** Top, bottom, top, bottom, left to right, in two-row blocks. */
+	private static int zigZag(int i)
+	{
+		int j = i % BLOCK;
+		return (i / BLOCK) * BLOCK + (j % 2) * COLUMNS + j / 2;
+	}
+
+	/** Every slot to withdraw, in withdraw order; an item used at several stops appears once per slot. */
 	public static List<Integer> itemsInOrder(ItemPlan plan)
 	{
 		List<Integer> all = new ArrayList<>();
-		sections(plan).forEach(all::addAll);
+		sections(plan).forEach(s -> s.forEach(e -> all.add(e.getItemId())));
 		return all;
 	}
 
-	private static List<List<Integer>> sections(ItemPlan plan)
+	private static List<List<Entry>> sections(ItemPlan plan)
 	{
-		List<Integer> teleports = new ArrayList<>();
-		plan.getTeleports().forEach(l -> teleports.add(l.getItemId()));
-		List<Integer> seeds = new ArrayList<>();
-		plan.getSeeds().forEach(l -> seeds.add(l.getItemId()));
-		return List.of(plan.getWorn(), plan.getKitInventory(), teleports, seeds);
+		List<Entry> worn = new ArrayList<>();
+		plan.getWorn().forEach(id -> worn.add(new Entry(id, 0)));
+		List<Entry> kit = new ArrayList<>();
+		plan.getKitInventory().forEach(id -> kit.add(new Entry(id, 0)));
+		return List.of(worn, kit, lines(plan.getTeleports()), lines(plan.getSeeds()));
+	}
+
+	private static List<Entry> lines(List<ItemLine> lines)
+	{
+		List<Entry> entries = new ArrayList<>();
+		for (ItemLine l : lines)
+		{
+			if (l.isStacks())
+			{
+				entries.add(new Entry(l.getItemId(), l.getQuantity()));
+			}
+			else
+			{
+				for (int i = 0; i < l.getQuantity(); i++)
+				{
+					entries.add(new Entry(l.getItemId(), 0));
+				}
+			}
+		}
+		return entries;
 	}
 }

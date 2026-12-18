@@ -33,7 +33,10 @@ public class ItemPlan
 		kitItems.addAll(kit.getInventory());
 
 		Map<Integer, Integer> teleports = new LinkedHashMap<>();
-		Map<Integer, Integer> seeds = new LinkedHashMap<>();
+		// Stacking seeds: one line at first use. Saplings: one line at every use, so the bank tab
+		// gives one click per inventory slot in the order they are planted.
+		List<ItemLine> seedLines = new ArrayList<>();
+		Map<Integer, Integer> stackIndex = new LinkedHashMap<>();
 		for (PlannedStop stop : plan.getStops())
 		{
 			ArrivalMethod arrival = stop.getArrival();
@@ -53,17 +56,34 @@ public class ItemPlan
 			}
 			for (PlannedPatch patch : stop.getPatches())
 			{
-				if (patch.getSeedItemId() != null)
+				Integer seed = patch.getSeedItemId();
+				if (seed == null)
 				{
-					seeds.merge(patch.getSeedItemId(), patch.getPatch().getType().seedsPerPatch(), Integer::sum);
+					continue;
+				}
+				int per = patch.getPatch().getType().seedsPerPatch();
+				if (!seedStacks(seed))
+				{
+					for (int i = 0; i < per; i++)
+					{
+						seedLines.add(new ItemLine(seed, 1, false));
+					}
+				}
+				else if (stackIndex.containsKey(seed))
+				{
+					int at = stackIndex.get(seed);
+					seedLines.set(at, new ItemLine(seed, seedLines.get(at).getQuantity() + per, true));
+				}
+				else
+				{
+					stackIndex.put(seed, seedLines.size());
+					seedLines.add(new ItemLine(seed, per, true));
 				}
 			}
 		}
 
 		List<ItemLine> teleportLines = new ArrayList<>();
 		teleports.forEach((id, qty) -> teleportLines.add(new ItemLine(id, qty, TeleportItems.isConsumable(id))));
-		List<ItemLine> seedLines = new ArrayList<>();
-		seeds.forEach((id, qty) -> seedLines.add(new ItemLine(id, qty, seedStacks(id))));
 		return new ItemPlan(kit.getWorn(), kit.getInventory(), teleportLines, seedLines);
 	}
 

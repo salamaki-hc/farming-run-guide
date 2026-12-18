@@ -1,67 +1,70 @@
 package com.salamaki.farmrunplanner.ui;
 
 import com.salamaki.farmrunplanner.bank.FarmRunBankTab;
+import com.salamaki.farmrunplanner.items.LayoutBuilder;
 import java.awt.Color;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
-import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Setter;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.WidgetItem;
-import net.runelite.client.game.ItemManager;
-import net.runelite.client.game.ItemVariationMapping;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.WidgetItemOverlay;
 
-/** Numbers each item in the "farm run" bank tab in withdraw order. */
+/** In the "farm run" bank tab: the withdraw number on each slot, and how many to take of stacking items. */
 @Singleton
 public class WithdrawOrderOverlay extends WidgetItemOverlay
 {
+	private static final Color AMOUNT = new Color(0, 220, 255);
+
 	private final FarmRunBankTab bankTab;
-	private final ItemManager itemManager;
+	/** The tab as laid out; positions match the bank item widgets' indexes. */
 	@Setter
-	private volatile List<Integer> order = List.of();
+	private volatile LayoutBuilder.Tab tab;
 
 	@Inject
-	WithdrawOrderOverlay(FarmRunBankTab bankTab, ItemManager itemManager)
+	WithdrawOrderOverlay(FarmRunBankTab bankTab)
 	{
 		this.bankTab = bankTab;
-		this.itemManager = itemManager;
 		drawAfterLayer(InterfaceID.Bankmain.ITEMS);
 	}
 
 	@Override
 	public void renderItemOverlay(Graphics2D graphics, int itemId, WidgetItem widgetItem)
 	{
-		if (widgetItem.getWidget().getId() != InterfaceID.Bankmain.ITEMS || order.isEmpty() || !bankTab.isOpen())
+		LayoutBuilder.Tab current = tab;
+		if (current == null || widgetItem.getWidget().getId() != InterfaceID.Bankmain.ITEMS)
 		{
 			return;
 		}
-		int key = ItemVariationMapping.map(itemManager.canonicalize(itemId));
-		int index = -1;
-		List<Integer> current = order;
-		for (int i = 0; i < current.size(); i++)
-		{
-			if (ItemVariationMapping.map(current.get(i)) == key)
-			{
-				index = i;
-				break;
-			}
-		}
+		int pos = widgetItem.getWidget().getIndex();
 		Rectangle bounds = widgetItem.getCanvasBounds();
-		if (index < 0 || bounds == null)
+		if (pos < 0 || pos >= current.getNumbers().length || current.getNumbers()[pos] == 0 || bounds == null || !bankTab.isOpen())
 		{
 			return;
 		}
-		String text = String.valueOf(index + 1);
 		graphics.setFont(FontManager.getRunescapeSmallFont());
-		int x = bounds.x + bounds.width - graphics.getFontMetrics().stringWidth(text) - 1;
+		FontMetrics fm = graphics.getFontMetrics();
 		int y = bounds.y + bounds.height - 1;
-		graphics.setColor(Color.BLACK);
-		graphics.drawString(text, x + 1, y + 1);
-		graphics.setColor(Color.YELLOW);
-		graphics.drawString(text, x, y);
+
+		String number = String.valueOf(current.getNumbers()[pos]);
+		outlined(graphics, number, bounds.x + bounds.width - fm.stringWidth(number) - 1, y, Color.YELLOW);
+
+		int amount = current.getAmounts()[pos];
+		if (amount > 0)
+		{
+			outlined(graphics, "x" + amount, bounds.x + 1, y, AMOUNT);
+		}
+	}
+
+	private static void outlined(Graphics2D g, String text, int x, int y, Color color)
+	{
+		g.setColor(Color.BLACK);
+		g.drawString(text, x + 1, y + 1);
+		g.setColor(color);
+		g.drawString(text, x, y);
 	}
 }

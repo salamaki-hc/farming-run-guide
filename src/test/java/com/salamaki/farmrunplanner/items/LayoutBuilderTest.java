@@ -100,6 +100,34 @@ public class LayoutBuilderTest
 	}
 
 	@Test
+	public void tabNumbersEachSlotAndShowsStackAmounts()
+	{
+		ItemPlan p = new ItemPlan(List.of(1), List.of(11),
+			List.of(new ItemLine(21, 2, true)),
+			List.of(new ItemLine(31, 4, true), new ItemLine(32, 1, false), new ItemLine(32, 1, false)));
+
+		LayoutBuilder.Tab tab = LayoutBuilder.tab(p, LayoutStyle.ZIGZAG);
+
+		assertEquals(1, tab.getIds()[0]);
+		assertEquals(1, tab.getNumbers()[0]);
+		// inventory zig-zags from position 16: 11, 21, 31, 32, 32
+		assertEquals(11, tab.getIds()[16]);
+		assertEquals(2, tab.getNumbers()[16]);
+		assertEquals(21, tab.getIds()[24]);
+		assertEquals(2, tab.getAmounts()[24]);
+		assertEquals(31, tab.getIds()[17]);
+		assertEquals(4, tab.getAmounts()[17]);
+		assertEquals(32, tab.getIds()[25]);
+		assertEquals(5, tab.getNumbers()[25]);
+		assertEquals(32, tab.getIds()[18]);
+		assertEquals(6, tab.getNumbers()[18]);
+		assertEquals(0, tab.getAmounts()[18]);
+		assertEquals(0, tab.getAmounts()[16]);
+		assertEquals(0, tab.getNumbers()[2]);
+		assertArrayEquals(LayoutBuilder.layout(p, LayoutStyle.ZIGZAG), tab.getIds());
+	}
+
+	@Test
 	public void itemsInOrder()
 	{
 		ItemPlan p = new ItemPlan(List.of(1), List.of(2), List.of(new ItemLine(3, 1, false)), List.of(new ItemLine(4, 1, false)));

@@ -70,6 +70,22 @@ public class ItemPlanTest
 	}
 
 	@Test
+	public void saplingsGetOneSlotAtEachUse()
+	{
+		int calquat = 5503;
+		RunPlan plan = plan(
+			stop(CAMELOT, planted(PatchType.HERB, RANARR), planted(PatchType.FRUIT_TREE, PINEAPPLE)),
+			stop(SPELL, planted(PatchType.HERB, RANARR), planted(PatchType.CALQUAT, calquat)),
+			stop(SPELL, planted(PatchType.FRUIT_TREE, PINEAPPLE)));
+
+		ItemPlan items = ItemPlan.of(plan, NO_KIT, ACCOUNT);
+
+		assertEquals(List.of(new ItemLine(RANARR, 2, true), new ItemLine(PINEAPPLE, 1, false),
+			new ItemLine(calquat, 1, false), new ItemLine(PINEAPPLE, 1, false)), items.getSeeds());
+		assertEquals(5, items.inventorySlots()); // the Camelot tablet plus four seed slots
+	}
+
+	@Test
 	public void harvestOnlyPatchNeedsNoSeed()
 	{
 		ItemPlan items = ItemPlan.of(plan(stop(SPELL, planted(PatchType.HERB, null))), NO_KIT, ACCOUNT);
