@@ -66,7 +66,7 @@ public final class SeedChooser
 				int per = type.seedsPerPatch();
 				int needed = e.getValue().size() * per;
 				int have = stock.get(choice);
-				if (needed > have)
+				if (needed > have && account.bankKnown())
 				{
 					shortfalls.add(new Shortfall(choice, needed, have));
 				}

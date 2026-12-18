@@ -99,6 +99,17 @@ public class SeedChooserTest
 	}
 
 	@Test
+	public void noShortfallsWhileBankUnknown()
+	{
+		List<Patch> allots = patches(PatchType.ALLOTMENT, false, 2);
+
+		SeedAssignment a = SeedChooser.assign(allots, NO_PREFS, Optional.empty(), account().bankKnown(false).item(SNAPE_GRASS, 5).build());
+
+		assertEquals(1, a.getSeedByPatchId().size());
+		assertTrue(a.getShortfalls().isEmpty());
+	}
+
+	@Test
 	public void allotmentWithTwoSeedsLeftIsNotPlanted()
 	{
 		List<Patch> allots = patches(PatchType.ALLOTMENT, false, 2);
