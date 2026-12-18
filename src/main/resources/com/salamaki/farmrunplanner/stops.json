@@ -1529,9 +1529,58 @@
    ]
   },
   {
+   "id": "great-conch",
+   "name": "Great Conch",
+   "routeOrder": 21,
+   "arrivalPoint": [
+    3178,
+    2447,
+    0
+   ],
+   "patches": [
+    {
+     "id": "great-conch-calquat",
+     "name": "Great Conch calquat",
+     "type": "CALQUAT",
+     "regionId": 12581,
+     "varbit": 4773,
+     "location": [
+      3180,
+      2417,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "ring-cjq",
+     "label": "Fairy ring CJQ",
+     "kind": "FAIRY_RING",
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "FAIRYTALE_I__GROWING_PAINS",
+       "amount": 0
+      },
+      {
+       "kind": "ITEM",
+       "key": "772",
+       "amount": 1
+      },
+      {
+       "kind": "QUEST",
+       "key": "TROUBLED_TORTUGANS",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
    "id": "troll-stronghold",
    "name": "Troll Stronghold",
-   "routeOrder": 21,
+   "routeOrder": 22,
    "arrivalPoint": [
     2828,
     3693,
@@ -1608,7 +1657,7 @@
   {
    "id": "weiss",
    "name": "Weiss",
-   "routeOrder": 22,
+   "routeOrder": 23,
    "arrivalPoint": [
     2847,
     3934,
@@ -1655,7 +1704,7 @@
   {
    "id": "harmony",
    "name": "Harmony Island",
-   "routeOrder": 23,
+   "routeOrder": 24,
    "arrivalPoint": [
     3791,
     2840,
@@ -1708,7 +1757,7 @@
   {
    "id": "fossil-island",
    "name": "Fossil Island",
-   "routeOrder": 24,
+   "routeOrder": 25,
    "arrivalPoint": [
     3706,
     3838,

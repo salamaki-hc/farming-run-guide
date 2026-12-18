@@ -302,10 +302,12 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		}
 		PlannedStop stop = progress.currentStop().get();
 		Optional<PlannedPatch> patch = progress.currentPatch();
-		patch.ifPresent(p -> shortestPath.pathTo(p.getPatch().getLocation()));
+		GameObject patchObject = patch.map(p -> patchObjects.get(p.getPatch().timeTrackingKey())).orElse(null);
+		// Stored patch tiles are approximate; once the real patch is in the scene, aim at it.
+		patch.ifPresent(p -> shortestPath.pathTo(patchObject != null ? patchObject.getWorldLocation() : p.getPatch().getLocation()));
 		guide.setAtStop(atStop);
 		guide.setHighlightItems(progress.nextItemIds(atStop));
-		guide.setPatchObject(patch.map(p -> patchObjects.get(p.getPatch().timeTrackingKey())).orElse(null));
+		guide.setPatchObject(patchObject);
 
 		List<String> lines = new ArrayList<>();
 		lines.add("Stop " + progress.stopNumber() + " of " + progress.stopCount() + ": " + stop.getStop().getName());
