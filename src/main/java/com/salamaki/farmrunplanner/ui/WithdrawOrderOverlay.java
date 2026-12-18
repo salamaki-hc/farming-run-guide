@@ -11,6 +11,7 @@ import lombok.Setter;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.WidgetItem;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.ItemVariationMapping;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.WidgetItemOverlay;
 
@@ -34,11 +35,21 @@ public class WithdrawOrderOverlay extends WidgetItemOverlay
 	@Override
 	public void renderItemOverlay(Graphics2D graphics, int itemId, WidgetItem widgetItem)
 	{
-		if (widgetItem.getWidget().getId() != InterfaceID.Bankmain.ITEMS || !bankTab.isOpen())
+		if (widgetItem.getWidget().getId() != InterfaceID.Bankmain.ITEMS || order.isEmpty() || !bankTab.isOpen())
 		{
 			return;
 		}
-		int index = order.indexOf(itemManager.canonicalize(itemId));
+		int key = ItemVariationMapping.map(itemManager.canonicalize(itemId));
+		int index = -1;
+		List<Integer> current = order;
+		for (int i = 0; i < current.size(); i++)
+		{
+			if (ItemVariationMapping.map(current.get(i)) == key)
+			{
+				index = i;
+				break;
+			}
+		}
 		Rectangle bounds = widgetItem.getCanvasBounds();
 		if (index < 0 || bounds == null)
 		{

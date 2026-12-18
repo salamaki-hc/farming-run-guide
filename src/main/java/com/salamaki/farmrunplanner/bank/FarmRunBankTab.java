@@ -2,9 +2,11 @@ package com.salamaki.farmrunplanner.bank;
 
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.ItemVariationMapping;
 import net.runelite.client.plugins.PluginManager;
 import net.runelite.client.plugins.banktags.BankTagsPlugin;
 import net.runelite.client.plugins.banktags.BankTagsService;
@@ -46,7 +48,8 @@ public class FarmRunBankTab
 		TagManager tagManager = bankTags.getInjector().getInstance(TagManager.class);
 		LayoutManager layoutManager = bankTags.getInjector().getInstance(LayoutManager.class);
 		tagManager.unregisterTag(TAG);
-		tagManager.registerTag(TAG, id -> items.contains(itemManager.canonicalize(id)));
+		Set<Integer> keys = items.stream().map(ItemVariationMapping::map).collect(Collectors.toSet());
+		tagManager.registerTag(TAG, id -> keys.contains(ItemVariationMapping.map(itemManager.canonicalize(id))));
 		layoutManager.saveLayout(new Layout(TAG, layout));
 		registered = true;
 		bankTags.openBankTag(TAG, BankTagsService.OPTION_HIDE_TAG_NAME);
