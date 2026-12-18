@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Setter;
@@ -19,11 +20,15 @@ import net.runelite.client.ui.overlay.WidgetItemOverlay;
 public class WithdrawOrderOverlay extends WidgetItemOverlay
 {
 	private static final Color AMOUNT = new Color(0, 220, 255);
+	private static final Color DONE = new Color(0, 230, 0);
 
 	private final FarmRunBankTab bankTab;
 	/** The tab as laid out; positions match the bank item widgets' indexes. */
 	@Setter
 	private volatile LayoutBuilder.Tab tab;
+	/** Inventory counts by canonical item id, kept current by the plugin. */
+	@Setter
+	private volatile Map<Integer, Integer> inventory = Map.of();
 
 	@Inject
 	WithdrawOrderOverlay(FarmRunBankTab bankTab)
@@ -56,7 +61,8 @@ public class WithdrawOrderOverlay extends WidgetItemOverlay
 		int amount = current.getAmounts()[pos];
 		if (amount > 0)
 		{
-			outlined(graphics, "x" + amount, bounds.x + 1, y, AMOUNT);
+			int have = inventory.getOrDefault(current.getIds()[pos], 0);
+			outlined(graphics, Math.min(have, amount) + "/" + amount, bounds.x + 1, y, have >= amount ? DONE : AMOUNT);
 		}
 	}
 

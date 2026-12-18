@@ -382,6 +382,10 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		}
 		else if (id == InventoryID.INV || id == InventoryID.WORN)
 		{
+			if (id == InventoryID.INV)
+			{
+				withdrawOverlay.setInventory(canonicalCounts(InventoryID.INV));
+			}
 			dirty = true;
 		}
 	}
@@ -768,6 +772,13 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		return counts;
 	}
 
+	private Map<Integer, Integer> canonicalCounts(int containerId)
+	{
+		Map<Integer, Integer> counts = new HashMap<>();
+		containerCounts(containerId).forEach((id, qty) -> counts.merge(itemManager.canonicalize(id), qty, Integer::sum));
+		return counts;
+	}
+
 	private Set<Integer> wornIds()
 	{
 		return containerCounts(InventoryID.WORN).keySet();
@@ -924,6 +935,7 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 					tabItems.add(id);
 				}
 			}
+			withdrawOverlay.setInventory(canonicalCounts(InventoryID.INV));
 			withdrawOverlay.setTab(tab);
 			bankTab.open(tab.getIds(), tabItems);
 			guide.setProgress(new RunProgress(currentPlan));
