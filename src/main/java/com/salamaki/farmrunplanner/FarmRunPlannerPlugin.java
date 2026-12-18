@@ -7,6 +7,12 @@ import com.salamaki.farmrunplanner.account.Availability;
 import com.salamaki.farmrunplanner.account.ClientAccountState;
 import com.salamaki.farmrunplanner.bank.FarmRunBankTab;
 import com.salamaki.farmrunplanner.data.StopDataLoader;
+import com.salamaki.farmrunplanner.guide.NextItemOverlay;
+import com.salamaki.farmrunplanner.guide.PatchOutlineOverlay;
+import com.salamaki.farmrunplanner.guide.RunGuide;
+import com.salamaki.farmrunplanner.guide.RunProgress;
+import com.salamaki.farmrunplanner.guide.RunProgressOverlay;
+import com.salamaki.farmrunplanner.guide.ShortestPathClient;
 import com.salamaki.farmrunplanner.items.BaseKit;
 import com.salamaki.farmrunplanner.items.InventoryCheck;
 import com.salamaki.farmrunplanner.items.ItemLine;
@@ -29,6 +35,7 @@ import com.salamaki.farmrunplanner.seeds.Seed;
 import com.salamaki.farmrunplanner.seeds.SeedChooser;
 import com.salamaki.farmrunplanner.seeds.SeedPrefs;
 import com.salamaki.farmrunplanner.seeds.Shortfall;
+import com.salamaki.farmrunplanner.state.PatchDecoder;
 import com.salamaki.farmrunplanner.state.PatchStatus;
 import com.salamaki.farmrunplanner.state.ProfileConfig;
 import com.salamaki.farmrunplanner.state.TimeTrackingReader;
@@ -56,10 +63,15 @@ import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
+import net.runelite.api.GameObject;
+import net.runelite.api.ObjectComposition;
 import net.runelite.api.GameState;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.Quest;
+import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.events.GameObjectDespawned;
+import net.runelite.api.events.GameObjectSpawned;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
@@ -111,6 +123,16 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 	private FarmRunBankTab bankTab;
 	@Inject
 	private WithdrawOrderOverlay withdrawOverlay;
+	@Inject
+	private RunGuide guide;
+	@Inject
+	private ShortestPathClient shortestPath;
+	@Inject
+	private PatchOutlineOverlay outlineOverlay;
+	@Inject
+	private NextItemOverlay nextItemOverlay;
+	@Inject
+	private RunProgressOverlay progressOverlay;
 
 	private List<Stop> stops;
 	private Set<Quest> quests;
@@ -126,6 +148,11 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 	private volatile boolean dirty;
 	private volatile RunPlan plan = RunPlan.empty();
 	private volatile ItemPlan items;
+	/** Farming patch objects in the scene, by "region.varbit". Client thread only. */
+	private final Map<String, GameObject> patchObjects = new HashMap<>();
+	private Set<Integer> patchVarbits = Set.of();
+	/** The patch the guide last pointed at, to refresh the panel only when it changes. */
+	private String lastGuideKey;
 
 	@Provides
 	FarmRunPlannerConfig provideConfig(ConfigManager configManager)
@@ -138,6 +165,7 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 	{
 		stops = StopDataLoader.load(gson, FarmRunPlannerPlugin.class.getResourceAsStream("stops.json"));
 		quests = questsIn(stops);
+		patchVarbits = stops.stream().flatMap(s -> s.getPatches().stream()).map(Patch::getVarbit).collect(Collectors.toSet());
 		ProfileConfig profile = new ProfileConfig()
 		{
 			@Override
@@ -165,6 +193,9 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			.build();
 		clientToolbar.addNavigation(navButton);
 		overlayManager.add(withdrawOverlay);
+		overlayManager.add(outlineOverlay);
+		overlayManager.add(nextItemOverlay);
+		overlayManager.add(progressOverlay);
 		dirty = true;
 	}
 
@@ -173,7 +204,15 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 	{
 		clientToolbar.removeNavigation(navButton);
 		overlayManager.remove(withdrawOverlay);
-		clientThread.invoke(bankTab::close);
+		overlayManager.remove(outlineOverlay);
+		overlayManager.remove(nextItemOverlay);
+		overlayManager.remove(progressOverlay);
+		clientThread.invoke(() ->
+		{
+			stopGuiding();
+			bankTab.close();
+			patchObjects.clear();
+		});
 		lastBank = null;
 		plan = RunPlan.empty();
 		items = null;
@@ -188,11 +227,114 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			bankOpen = open;
 			dirty = true;
 		}
+		if (guide.getProgress() != null)
+		{
+			guideTick();
+		}
 		if (dirty)
 		{
 			dirty = false;
 			recompute();
 		}
+	}
+
+	@Subscribe
+	public void onGameObjectSpawned(GameObjectSpawned event)
+	{
+		String key = patchKey(event.getGameObject());
+		if (key != null)
+		{
+			patchObjects.put(key, event.getGameObject());
+		}
+	}
+
+	@Subscribe
+	public void onGameObjectDespawned(GameObjectDespawned event)
+	{
+		String key = patchKey(event.getGameObject());
+		if (key != null)
+		{
+			patchObjects.remove(key, event.getGameObject());
+		}
+	}
+
+	private String patchKey(GameObject object)
+	{
+		ObjectComposition def = client.getObjectDefinition(object.getId());
+		if (def == null || !patchVarbits.contains(def.getVarbitId()))
+		{
+			return null;
+		}
+		return object.getWorldLocation().getRegionID() + "." + def.getVarbitId();
+	}
+
+	// ---- the run ----
+
+	private void guideTick()
+	{
+		RunProgress progress = guide.getProgress();
+		WorldPoint here = client.getLocalPlayer() == null ? null
+			: WorldPoint.fromLocalInstance(client, client.getLocalPlayer().getLocalLocation());
+		if (here == null)
+		{
+			return;
+		}
+		boolean atStop = progress.atStop(here);
+		if (atStop)
+		{
+			int region = here.getRegionID();
+			progress.currentStop().ifPresent(stop -> stop.getPatches().stream()
+				.filter(p -> p.getPatch().getRegionId() == region)
+				.forEach(p ->
+				{
+					PatchDecoder.Decoded d = PatchDecoder.decode(p.getPatch().getType(), client.getVarbitValue(p.getPatch().getVarbit()));
+					progress.onPatchObserved(p.getPatch().getId(), d.getCondition(), d.getStage());
+				}));
+			atStop = progress.atStop(here);
+		}
+		if (progress.finished())
+		{
+			stopGuiding();
+			bankTab.close();
+			dirty = true;
+			return;
+		}
+		PlannedStop stop = progress.currentStop().get();
+		Optional<PlannedPatch> patch = progress.currentPatch();
+		patch.ifPresent(p -> shortestPath.pathTo(p.getPatch().getLocation()));
+		guide.setAtStop(atStop);
+		guide.setHighlightItems(progress.nextItemIds(atStop));
+		guide.setPatchObject(patch.map(p -> patchObjects.get(p.getPatch().timeTrackingKey())).orElse(null));
+
+		List<String> lines = new ArrayList<>();
+		lines.add("Stop " + progress.stopNumber() + " of " + progress.stopCount() + ": " + stop.getStop().getName());
+		if (!atStop && stop.getArrival() != null)
+		{
+			lines.add("Go: " + stop.getArrival().getLabel());
+		}
+		patch.ifPresent(p -> lines.add("Next: " + label(p.getPatch().getType()) + ", "
+			+ (p.getSeedItemId() == null ? "harvest only" : "plant " + name(p.getSeedItemId()))));
+		guide.setLines(lines.toArray(new String[0]));
+
+		String key = stop.getStop().getId() + "/" + patch.map(p -> p.getPatch().getId()).orElse("") + "/" + atStop;
+		if (!key.equals(lastGuideKey))
+		{
+			lastGuideKey = key;
+			dirty = true;
+		}
+	}
+
+	private void stopGuiding()
+	{
+		if (guide.getProgress() != null)
+		{
+			shortestPath.clear();
+		}
+		guide.setProgress(null);
+		guide.setPatchObject(null);
+		guide.setHighlightItems(Set.of());
+		guide.setLines(new String[0]);
+		lastGuideKey = null;
 	}
 
 	@Subscribe
@@ -203,8 +345,13 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			if (event.getGameState() == GameState.LOGIN_SCREEN)
 			{
 				lastBank = null;
+				stopGuiding();
 			}
 			SwingUtilities.invokeLater(() -> panel.update(PanelView.message("Log in to plan a farm run.")));
+		}
+		if (event.getGameState() == GameState.LOADING)
+		{
+			patchObjects.clear();
 		}
 		dirty = true;
 	}
@@ -451,7 +598,9 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			: kit.getWorn().size() + " worn, " + kit.getInventory().size() + " in the first row.";
 
 		List<String> notSeen = plan.getNotSeen().stream().map(Patch::getName).collect(Collectors.toList());
-		return new PanelView(notices, settings.getMode(), summary, bankOpen, false, "", stopRows, excluded, anchorCandidates,
+		boolean running = guide.getProgress() != null;
+		String runText = running ? String.join(". ", guide.getLines()) : "";
+		return new PanelView(notices, settings.getMode(), summary, bankOpen, running, runText, stopRows, excluded, anchorCandidates,
 			notSeen, itemLines, warnings, missing, seedRows, kitSummary);
 	}
 
@@ -710,27 +859,53 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		clientThread.invoke(() ->
 		{
 			ItemPlan current = items;
-			if (current == null || !isBankOpen())
+			RunPlan currentPlan = plan;
+			if (current == null || currentPlan.getStops().isEmpty() || !isBankOpen())
 			{
 				return;
 			}
 			bankTab.open(LayoutBuilder.layout(current), new HashSet<>(LayoutBuilder.itemsInOrder(current)));
+			guide.setProgress(new RunProgress(currentPlan));
+			guideTick();
+			dirty = true;
 		});
 	}
 
 	@Override
 	public void endRun()
 	{
+		clientThread.invoke(() ->
+		{
+			stopGuiding();
+			bankTab.close();
+			dirty = true;
+		});
 	}
 
 	@Override
 	public void skipPatch()
 	{
+		clientThread.invoke(() ->
+		{
+			if (guide.getProgress() != null)
+			{
+				guide.getProgress().skipPatch();
+				guideTick();
+			}
+		});
 	}
 
 	@Override
 	public void skipStop()
 	{
+		clientThread.invoke(() ->
+		{
+			if (guide.getProgress() != null)
+			{
+				guide.getProgress().skipStop();
+				guideTick();
+			}
+		});
 	}
 
 	private static BufferedImage icon()
