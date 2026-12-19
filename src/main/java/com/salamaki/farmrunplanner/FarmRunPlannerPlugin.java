@@ -5,6 +5,7 @@ import com.google.inject.Provides;
 import com.salamaki.farmrunplanner.account.AccountSnapshot;
 import com.salamaki.farmrunplanner.account.Availability;
 import com.salamaki.farmrunplanner.account.ClientAccountState;
+import com.salamaki.farmrunplanner.account.RequirementChecker;
 import com.salamaki.farmrunplanner.bank.FarmRunBankTab;
 import com.salamaki.farmrunplanner.data.StopDataLoader;
 import com.salamaki.farmrunplanner.guide.NextItemOverlay;
@@ -157,6 +158,13 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 	private final Map<Integer, List<GameObject>> patchObjects = new HashMap<>();
 	/** How close (tiles) a patch object must be to the stored patch location to count as that patch. */
 	private static final int PATCH_MATCH_TILES = 40;
+	/**
+	 * Patches where the piece nearest the leprechaun is not the one to click: tiles {dx, dy} from it
+	 * to the right piece, as checked in game.
+	 */
+	private static final Map<String, int[]> OUTLINE_SHIFT = Map.of(
+		"farming-guild-allotment-s", new int[]{0, 1},
+		"hosidius-allotment-sw", new int[]{0, 1});
 	/** How close (tiles) the player must be to a patch to read its state. */
 	private static final int NEAR_PATCH_TILES = 20;
 	private Set<Integer> patchVarbits = Set.of();
@@ -317,7 +325,15 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 			.filter(l -> l.distanceTo2D(patch.getLocation()) <= PATCH_MATCH_TILES)
 			.min(java.util.Comparator.comparingInt(l -> l.distanceTo2D(here)))
 			.orElse(here);
-		return objects.stream().min(java.util.Comparator.comparingInt(o -> o.getWorldLocation().distanceTo2D(anchor))).orElse(null);
+		GameObject chosen = objects.stream().min(java.util.Comparator.comparingInt(o -> o.getWorldLocation().distanceTo2D(anchor))).orElse(null);
+		int[] shift = OUTLINE_SHIFT.get(patch.getId());
+		if (chosen == null || shift == null)
+		{
+			return chosen;
+		}
+		WorldPoint target = chosen.getWorldLocation().dx(shift[0]).dy(shift[1]);
+		return objects.stream().filter(o -> o != chosen)
+			.min(java.util.Comparator.comparingInt(o -> o.getWorldLocation().distanceTo2D(target))).orElse(chosen);
 	}
 
 	/** Where to send Shortest Path for an object: beside it, west of its middle, when it is bigger than a tile. */
@@ -478,10 +494,11 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		}
 		long now = Instant.now().getEpochSecond();
 		Map<String, PatchStatus> statuses = timeTracking.read(stops, now);
-		AccountSnapshot account = ClientAccountState.capture(client, quests, lastBank);
 		RunSettings settings = store.loadRun(baseSettings());
 		SeedPrefs prefs = store.loadSeedPrefs();
 		BaseKit kit = store.loadBaseKit();
+		// The kit will be worn on the run, so its staff or tome supplies runes even if not worn yet.
+		AccountSnapshot account = ClientAccountState.capture(client, quests, lastBank).alsoWearing(kit.getWorn());
 		Optional<Set<Integer>> plantableSet = plantable.read();
 
 		RunPlan newPlan = RunBuilder.build(stops, statuses, settings, prefs, plantableSet, account, now);
@@ -659,19 +676,26 @@ public class FarmRunPlannerPlugin extends Plugin implements PanelActions
 		}
 
 		List<PanelView.SeedChoiceRow> seedRows = new ArrayList<>();
+		// Every patch the run could include, not only the ones planned now: a choice is made before
+		// the patches are ready (a herb run's seed is picked while the herbs still grow).
 		Map<PatchType, boolean[]> groups = new EnumMap<>(PatchType.class);
-		for (PlannedStop s : plan.getStops())
+		for (Stop stop : stops)
 		{
-			for (PlannedPatch p : s.getPatches())
+			for (Patch p : stop.getPatches())
 			{
-				boolean[] g = groups.computeIfAbsent(p.getPatch().getType(), t -> new boolean[2]);
-				g[p.getPatch().isProtectedPatch() ? 0 : 1] = true;
+				boolean protectedHere = p.isProtectedPatch() && RequirementChecker.met(p.getProtectedBy(), account);
+				boolean wanted = settings.getTypes().contains(p.getType()) || (settings.isIncludeProtected() && protectedHere);
+				if (wanted && !settings.getExcludedPatches().contains(p.getId()))
+				{
+					groups.computeIfAbsent(p.getType(), t -> new boolean[2])[protectedHere ? 0 : 1] = true;
+				}
 			}
 		}
 		groups.forEach((type, g) ->
 		{
 			List<Seed> candidates = SeedChooser.candidates(type, plantableSet, account);
-			if (candidates.isEmpty())
+			// One seed (calquat) or none: nothing to choose.
+			if (candidates.size() <= 1)
 			{
 				return;
 			}

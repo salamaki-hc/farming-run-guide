@@ -106,4 +106,14 @@ public class RequirementCheckerTest
 		assertTrue(a.infiniteRune(554));
 		assertFalse(a.infiniteRune(555));
 	}
+
+	@Test
+	public void spellCountsRunesFromTheStaffInTheBaseKitWhenNotWornNow()
+	{
+		ArrivalMethod falador = new ArrivalMethod("falador-spell", "Falador Teleport", ArrivalKind.SPELL, List.of(),
+			Map.of(563, 1, 556, 3, 555, 1), List.of(), null);
+		AccountSnapshot inBank = AccountSnapshot.builder().bankKnown(true).rune(563, 10).rune(555, 10).build();
+		assertEquals(Availability.MISSING_RUNES, RequirementChecker.canUse(falador, inBank));
+		assertEquals(Availability.USABLE, RequirementChecker.canUse(falador, inBank.alsoWearing(List.of(1381))));
+	}
 }

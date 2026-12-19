@@ -1,5 +1,7 @@
 package com.salamaki.farmrunplanner.account;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import lombok.Builder;
@@ -69,5 +71,16 @@ public class AccountSnapshot implements AccountState
 	public boolean infiniteRune(int runeItemId)
 	{
 		return ElementalRunes.suppliedBy(worn).contains(runeItemId);
+	}
+
+	/**
+	 * This snapshot, as if these items were worn too. The run is planned while the player may not be
+	 * wearing their farm run kit yet, so a staff in the kit still supplies its runes.
+	 */
+	public AccountSnapshot alsoWearing(Collection<Integer> itemIds)
+	{
+		Set<Integer> all = new HashSet<>(worn);
+		all.addAll(itemIds);
+		return toBuilder().worn(Set.copyOf(all)).build();
 	}
 }

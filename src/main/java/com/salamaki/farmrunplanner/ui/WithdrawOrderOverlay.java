@@ -34,7 +34,9 @@ public class WithdrawOrderOverlay extends WidgetItemOverlay
 	WithdrawOrderOverlay(FarmRunBankTab bankTab)
 	{
 		this.bankTab = bankTab;
-		drawAfterLayer(InterfaceID.Bankmain.ITEMS);
+		// After the whole bank, not the item layer: that layer runs before the game draws the
+		// item sprites, which then covered the text.
+		drawAfterInterface(InterfaceID.BANKMAIN);
 	}
 
 	@Override
@@ -63,9 +65,6 @@ public class WithdrawOrderOverlay extends WidgetItemOverlay
 		{
 			int have = inventory.getOrDefault(current.getIds()[pos], 0);
 			String text = Math.min(have, amount) + "/" + amount;
-			// A dark backing keeps the count readable over the item sprite.
-			graphics.setColor(new Color(0, 0, 0, 170));
-			graphics.fillRect(bounds.x, y - fm.getAscent(), fm.stringWidth(text) + 3, fm.getAscent() + 2);
 			outlined(graphics, text, bounds.x + 1, y, have >= amount ? DONE : AMOUNT);
 		}
 	}
