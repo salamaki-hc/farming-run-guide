@@ -1,8 +1,8 @@
-# Farm Run Planner
+# Farming Run Guide
 
 **Plan a farm run in one click, grab everything in the right order, and get walked from patch to patch.**
 
-Farm Run Planner reads what Time Tracking already knows about your patches, works out which ones are worth visiting right now, and builds a bank tab with exactly what you need for the run, laid out in the order you will use it. During the run it points Shortest Path at the next patch, highlights the next item to use, and moves on by itself as you plant.
+Farming Run Guide reads what Time Tracking already knows about your patches, works out which ones are worth visiting right now, and builds a bank tab with exactly what you need for the run, laid out in the order you will use it. During the run it points Shortest Path at the next patch, highlights the next item to use, and moves on by itself as you plant.
 
 ## Two kinds of run
 

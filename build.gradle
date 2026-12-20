@@ -14,7 +14,7 @@ repositories {
 }
 
 def runeLiteVersion = 'latest.release'
-def pluginMainClass = 'com.salamaki.farmrunplanner.FarmRunPlannerPluginTest'
+def pluginMainClass = 'com.salamaki.farmingrunguide.FarmingRunGuidePluginTest'
 
 dependencies {
 	compileOnly group: 'net.runelite', name:'client', version: runeLiteVersion
@@ -27,7 +27,7 @@ dependencies {
 	testImplementation group: 'net.runelite', name:'jshell', version: runeLiteVersion
 }
 
-group = 'com.salamaki.farmrunplanner'
+group = 'com.salamaki.farmingrunguide'
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'

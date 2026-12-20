@@ -1,4 +1,4 @@
-# Farm Run Planner: agent notes
+# Farming Run Guide: agent notes
 
 This file is ours: keep it current as the project changes.
 
@@ -17,10 +17,10 @@ A RuneLite Plugin Hub plugin that makes starting a farm run take about two click
 
 ## Code map
 
-All under `src/main/java/com/salamaki/farmrunplanner/`. Most logic is pure and unit tested without a client.
+All under `src/main/java/com/salamaki/farmingrunguide/`. Most logic is pure and unit tested without a client.
 
 - `model/`: `Stop`, `Patch`, `PatchType`, `ArrivalMethod`, `WalkLink`, `Requirement`. A stop is a cluster of patches visited together, with ordered arrival methods.
-- `data/StopDataLoader` reads the bundled `src/main/resources/com/salamaki/farmrunplanner/stops.json`: every stop, its patches with world points, arrival methods with requirements, walk links and master-route position. Hand-curated from the OSRS Wiki and checked in game. `StopDataIntegrityTest` guards it.
+- `data/StopDataLoader` reads the bundled `src/main/resources/com/salamaki/farmingrunguide/stops.json`: every stop, its patches with world points, arrival methods with requirements, walk links and master-route position. Hand-curated from the OSRS Wiki and checked in game. `StopDataIntegrityTest` guards it.
 - `state/`: `TimeTrackingReader` reads Time Tracking's saved RS profile config (group `timetracking`), `GrowthPredictor` predicts each patch's state now. `RlPatchDecoder`, `RlPatchState`, `RlCropState` and `RlProduce` are ported from RuneLite's Time Tracking plugin and keep its BSD copyright headers.
 - `account/`: quest, diary, item and rune checks (`RequirementChecker`, `ClientAccountState`, `ElementalRunes`), snapshotted into `AccountSnapshot`.
 - `seeds/`: `SeedChooser` picks a seed per patch type, regular and protected. `PlantableSource` reads Seed Vault Keeper's published set (see below).
@@ -29,7 +29,7 @@ All under `src/main/java/com/salamaki/farmrunplanner/`. Most logic is pure and u
 - `bank/FarmRunBankTab` registers and opens the bank tag through the core Bank Tags plugin.
 - `guide/`: `RunGuide` and `RunProgress` follow the run, `ShortestPathClient` drives Shortest Path, plus the outline and progress overlays.
 - `ui/`: `FarmRunPanel` renders a `PanelView` and sends `PanelActions` back. `WithdrawOrderOverlay` numbers the bank tab slots.
-- `FarmRunPlannerPlugin` wires it all up.
+- `FarmingRunGuidePlugin` wires it all up.
 
 ## Design decisions
 
@@ -42,7 +42,7 @@ These came from the original design work. The specs and plans themselves are not
 - **Out of scope:** reminders (Time Tracking does that), compost, protection payments, step-by-step farming instructions, presets.
 - **Shortest Path** is driven only through its `PluginMessage` API (namespace `shortestpath`, messages `path` with `target`, and `clear`). Without it the run still works with outlines only.
 - **The bank tab** is the plugin's own and is rewritten every run. It reaches `TagManager` and `LayoutManager` through the core Bank Tags plugin's injector, the same way the Boat Upgrades hub plugin does. It also clears the Bank Tag Layouts hub plugin's saved layout for the tag (group `banktaglayouts`, key `layout_farm run`), because that plugin draws its own layout over the core one. Hub reviewers may question both: be ready to explain them.
-- **Icons:** the 16×16 sidebar icon is drawn in code (`FarmRunPlannerPlugin.icon()`). The Hub `icon.png` is 48×72.
+- **Icons:** the 16×16 sidebar icon is drawn in code (`FarmingRunGuidePlugin.icon()`). The Hub `icon.png` is 48×72.
 
 ## Seed Vault Keeper link
 
@@ -50,16 +50,16 @@ Seed Vault Keeper (`../seed-vault-keeper`, 0.2.1 and later) writes the seed and 
 
 ## Config compatibility
 
-The config group is `farmrunplanner`. Once the plugin is on the Plugin Hub, never rename the group or a key without a migration, because players would lose their saved run settings, seed choices and kit.
+The config group is `farmingrunguide`. The plugin was renamed from Farm Run Planner (group `farmrunplanner`) before it was published, so no migration was written for that. Once the plugin is on the Plugin Hub, never rename the group or a key without a migration, because players would lose their saved run settings, seed choices and kit.
 
 ## Releases
 
-The Plugin Hub builds from a pinned commit, not from tags or GitHub releases. That pin lives in `plugins/farm-run-planner` on `runelite/plugin-hub` master. Changes to it go through PRs from the `salamaki-hc/plugin-hub` fork, cloned at `../plugin-hub` with `upstream` set to `runelite/plugin-hub`. The file holds `repository=https://github.com/salamaki-hc/farm-run-planner.git` and `commit=<full hash>`.
+The Plugin Hub builds from a pinned commit, not from tags or GitHub releases. That pin lives in `plugins/farming-run-guide` on `runelite/plugin-hub` master. Changes to it go through PRs from the `salamaki-hc/plugin-hub` fork, cloned at `../plugin-hub` with `upstream` set to `runelite/plugin-hub`. The file holds `repository=https://github.com/salamaki-hc/farming-run-guide.git` and `commit=<full hash>`.
 
 - `runelite-plugin.properties` must have `build=standard`, or the Hub build fails with `"build" must be set`. Standard mode replaces our `build.gradle` and `settings.gradle` with the Hub's own, so any change to those files has no effect on the Hub build.
 - There is no `version=` in `runelite-plugin.properties` and none in `build.gradle`. The Hub then uses the commit as the version.
 - Never create GitHub releases. An annotated tag is the whole release.
-- Each release gets an annotated tag `vX.Y.Z` on the exact commit sent to the Hub. A tag only labels a commit, so tagging never changes what the Hub builds. Never move or reuse a tag, even for a release the Hub rejected: cut the next patch version instead. The first release is `v0.1.0`. A changelog entry never names its own commit hash, since adding the hash would change the commit.
+- Each release gets an annotated tag `vX.Y.Z` on the exact commit sent to the Hub. A tag only labels a commit, so tagging never changes what the Hub builds. Never move or reuse a tag, even for a release the Hub rejected: cut the next patch version instead. `v0.1.0` was tagged as "Farm Run Planner" and never shipped: that name and `plugins/farm-run-planner` already belonged to another author's Hub plugin. `v0.1.1` is the first version released on the Hub. A changelog entry never names its own commit hash, since adding the hash would change the commit.
 - [CHANGELOG.md](CHANGELOG.md) records what changed in each release. Add player-facing changes under "Unreleased" as they land.
 - Commits on `main` after a release do not reach players until the pin is updated, so docs-only commits need no release.
 - Plugin Hub PR descriptions are plain text: the version's changelog notes. They never get a `Generated-by: Claude Code` footer, even though `RUNELITE_GUIDELINES.md` asks for one, and never the `<details>` "AI description" block from the user's global PR format.
@@ -70,5 +70,5 @@ To release, follow the [release-to-plugin-hub](.claude/skills/release-to-plugin-
 
 - Run `./gradlew build` with `JAVA_HOME=$(/usr/libexec/java_home -v 21)`.
 - Only the user can test in game. Never drive RuneScape with screen or input tools.
-- Debug runs launch `FarmRunPlannerPluginTest` (`./gradlew run`).
+- Debug runs launch `FarmingRunGuidePluginTest` (`./gradlew run`).
 - After a hot swap, turn the plugin off and on. Static, field, constructor, config interface and resource changes need a full restart.

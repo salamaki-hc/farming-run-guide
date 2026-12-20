@@ -4,11 +4,11 @@ Each version is a git tag on the commit that was sent to the RuneLite Plugin Hub
 
 ## Unreleased
 
-- Nothing yet.
+- Renamed to Farming Run Guide, since the Plugin Hub already has a plugin called Farm Run Planner.
 
 ## 0.1.0, 21 December 2026
 
-First release.
+Never shipped: the name Farm Run Planner was already taken on the Plugin Hub. Shipped as 0.1.1 under the new name.
 
 - Two kinds of run: every patch that is ready now, or the patches you anchor plus ready ones a short walk away.
 - Protected (disease-free) patches get their own seed choice.
