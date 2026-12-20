@@ -4,6 +4,12 @@ Each version is a git tag on the commit that was sent to the RuneLite Plugin Hub
 
 ## Unreleased
 
+- Nothing yet.
+
+## 0.1.1, 21 December 2026
+
+First release on the Plugin Hub, with everything listed under 0.1.0.
+
 - Renamed to Farming Run Guide, since the Plugin Hub already has a plugin called Farm Run Planner.
 
 ## 0.1.0, 21 December 2026
