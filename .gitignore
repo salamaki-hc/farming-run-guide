@@ -4,3 +4,5 @@ out/
 .idea/
 *.iml
 .superpowers/
+.claude/worktrees/
+.claude/settings.local.json

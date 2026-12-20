@@ -1,5 +1,13 @@
 # Changelog
 
-## 1.0.0
+Each version is a git tag on the commit that was sent to the RuneLite Plugin Hub.
 
-- First release: everything-ready and anchor runs, separate seeds for protected patches, a generated bank tab in withdraw order, and run guidance with Shortest Path, item highlights and patch outlines.
+## Unreleased
+
+First release.
+
+- Two kinds of run: every patch that is ready now, or the patches you anchor plus ready ones a short walk away.
+- Protected (disease-free) patches get their own seed choice.
+- "Start run" builds a farm run bank tab in withdraw order: your kit, then teleports, then seeds in the order you plant them.
+- During the run, Shortest Path shows the way to the next patch, the next teleport or seed is outlined in your inventory, and the patch is outlined in the world.
+- With Seed Vault Keeper, only the seeds you marked for planting are used.
