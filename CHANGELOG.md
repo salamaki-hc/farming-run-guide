@@ -4,6 +4,10 @@ Each version is a git tag on the commit that was sent to the RuneLite Plugin Hub
 
 ## Unreleased
 
+- Nothing yet.
+
+## 0.1.0, 21 December 2026
+
 First release.
 
 - Two kinds of run: every patch that is ready now, or the patches you anchor plus ready ones a short walk away.
