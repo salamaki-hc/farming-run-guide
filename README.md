@@ -52,8 +52,8 @@ Set your kit once with **Use my current setup** while wearing your gear with the
 Walk up to the patch and it is outlined, with the seed to plant outlined in your inventory. Plant it and the box moves on, with Shortest Path showing the teleport to the next stop.
 
 <p>
-<img src="docs/images/patch.png" alt="At the Civitas illa Fortis herb patch: the patch is outlined and the Kwuarm seed is outlined in the inventory" height="240" align="top">
-<img src="docs/images/patch-next.png" alt="After planting: the box names the next stop and Shortest Path marks the Civitas illa Fortis Teleport" height="240" align="top">
+<img src="docs/images/patch.png" alt="At the Civitas illa Fortis herb patch: the patch is outlined and the Kwuarm seed is outlined in the inventory" width="360" align="top">
+<img src="docs/images/patch-next.png" alt="After planting: the box names the next stop and Shortest Path marks the Civitas illa Fortis Teleport" width="262" align="top">
 </p>
 
 ![Shortest Path leading the last few tiles to the outlined Ardougne herb patch](docs/images/arrival.png)
