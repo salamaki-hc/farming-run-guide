@@ -28,6 +28,8 @@ public class FarmRunPanel extends PluginPanel
 {
 	private static final Color NOTICE = new Color(255, 170, 60);
 	private static final Color MUTED = ColorScheme.LIGHT_GRAY_COLOR;
+	/** Width left for content inside the sidebar's padding, in pixels. */
+	private static final int TEXT_WIDTH = PluginPanel.PANEL_WIDTH - 2 * PluginPanel.BORDER_OFFSET;
 
 	private final PanelActions actions;
 	private final JPanel content = new JPanel();
@@ -90,7 +92,7 @@ public class FarmRunPanel extends PluginPanel
 			put(wrap("Tick the patches this run is for. Nearby ready patches are added for you.", MUTED));
 			for (PanelView.PatchRow p : view.getAnchorCandidates())
 			{
-				JCheckBox box = new JCheckBox(wrapped(p.getText()), p.isAnchor());
+				JCheckBox box = checkBox(p.getText(), p.isAnchor());
 				box.addActionListener(e -> actions.setAnchor(p.getPatchId(), box.isSelected()));
 				put(box);
 			}
@@ -100,7 +102,7 @@ public class FarmRunPanel extends PluginPanel
 			put(heading("Left out"));
 			for (PanelView.PatchRow p : view.getExcluded())
 			{
-				JCheckBox box = new JCheckBox(wrapped(p.getText()), false);
+				JCheckBox box = checkBox(p.getText(), false);
 				box.addActionListener(e -> actions.setExcluded(p.getPatchId(), !box.isSelected()));
 				put(box);
 			}
@@ -182,7 +184,7 @@ public class FarmRunPanel extends PluginPanel
 	private JComponent patchRow(PanelView.PatchRow patch)
 	{
 		String text = patch.getText() + (patch.isAddOn() ? " (add-on)" : "") + (patch.isAnchor() ? " (anchor)" : "");
-		JCheckBox box = new JCheckBox(wrapped(text), true);
+		JCheckBox box = checkBox(text, true);
 		box.setToolTipText("Untick to leave this patch out");
 		box.addActionListener(e -> actions.setExcluded(patch.getPatchId(), !box.isSelected()));
 		return box;
@@ -234,7 +236,7 @@ public class FarmRunPanel extends PluginPanel
 
 	private static JLabel wrap(String text, Color color)
 	{
-		JLabel l = new JLabel("<html><body style='width:190px'>" + esc(text) + "</body></html>");
+		JLabel l = new JLabel(html(text, TEXT_WIDTH));
 		l.setForeground(color);
 		l.setFont(l.getFont().deriveFont(Font.PLAIN));
 		return l;
@@ -274,10 +276,23 @@ public class FarmRunPanel extends PluginPanel
 		return b;
 	}
 
-	/** Checkbox text wraps inside the panel instead of being cut off. */
-	private static String wrapped(String text)
+	/** A checkbox whose text wraps inside the panel instead of being cut off. */
+	private static JCheckBox checkBox(String text, boolean selected)
 	{
-		return "<html><body style='width:170px'>" + esc(text) + "</body></html>";
+		JCheckBox box = new JCheckBox(html("", TEXT_WIDTH), selected);
+		// What the box takes beside its text (icon, gap, insets) depends on the look and feel, so measure it.
+		int iconAndGaps = box.getPreferredSize().width - TEXT_WIDTH;
+		box.setText(html(text, TEXT_WIDTH - iconAndGaps));
+		return box;
+	}
+
+	/**
+	 * HTML that wraps at word boundaries within {@code width} pixels. The width is given in pt because
+	 * Swing's HTML renderer scales CSS px by 1.3, which made lines run past the panel edge.
+	 */
+	private static String html(String text, int width)
+	{
+		return "<html><body style='width:" + width + "pt'>" + esc(text) + "</body></html>";
 	}
 
 	private static String esc(String s)
