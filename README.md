@@ -1,3 +1,5 @@
+![Shortest Path leading from the Tree Gnome Village spirit tree to the outlined fruit tree patch](docs/images/banner.png)
+
 # Farming Run Guide
 
 **Plan a farm run in one click, grab everything in the right order, and get walked from patch to patch.**
@@ -10,6 +12,13 @@ Farming Run Guide reads what Time Tracking already knows about your patches, wor
 - **Anchors.** Pick the patches the run is really for, say the two calquats and the hardwood trees, and any ready patch a short walk from them is added for you. The Kastori fruit tree comes along with the Kastori calquat, Brimhaven with Tai Bwo Wannai.
 
 Patches with nothing to harvest and nothing to plant are skipped.
+
+<p>
+<img src="docs/images/panel-plan-top.png" alt="The side panel before a run: run mode, the route with a teleport per stop, and each patch with its state and seed" width="260">
+<img src="docs/images/panel-plan-bottom.png" alt="Further down the panel: what to take from the bank, seed choices, what is still growing, patches not seen yet and the base kit" width="260">
+</p>
+
+Further down, the panel lists what to take from the bank, your seed choices, every patch that is still growing with when it will be ready, and any patch Time Tracking has not seen yet.
 
 ## Protected patches get their own seed
 
@@ -24,15 +33,35 @@ Press **Start run** with your bank open and a "farm run" tab opens, numbered in 
 3. the teleport items the route uses,
 4. the seeds and saplings, in the order you will plant them.
 
+![The farm run bank tab with every slot numbered in withdraw order](docs/images/bank-tab.png)
+
 Set your kit once with **Use my current setup** while wearing your gear with the first row in your inventory. The panel shows what is still missing from your inventory before you leave, and warns you if the run needs more than 28 slots. Seeds come from your bank only, never the seed vault.
 
 ## During the run
+
+<img src="docs/images/side-panel.png" alt="The side panel during a run, with the current stop and Skip patch, Skip stop and End run" width="240" align="right">
 
 - Shortest Path draws the way to the next patch, teleports included.
 - The teleport to use next, or the seed to plant, is outlined in your inventory.
 - The patch is outlined in the world.
 - A small box shows the stop you are on and what to do there.
 - **Skip patch**, **Skip stop** and **End run** are in the side panel.
+
+<br clear="right">
+
+Walk up to the patch and it is outlined, with the seed to plant outlined in your inventory. Plant it and the box moves on, with Shortest Path showing the teleport to the next stop.
+
+<p>
+<img src="docs/images/patch.png" alt="At the Civitas illa Fortis herb patch: the patch is outlined and the Kwuarm seed is outlined in the inventory" height="300">
+<img src="docs/images/patch-next.png" alt="After planting: the box names the next stop and Shortest Path marks the Civitas illa Fortis Teleport" height="300">
+</p>
+
+![Shortest Path leading the last few tiles to the outlined Ardougne herb patch](docs/images/arrival.png)
+
+<p>
+<img src="docs/images/inventory.png" alt="The Digsite pendant outlined in the inventory as the next teleport" width="240">
+<img src="docs/images/inventory-seed.png" alt="The Kwuarm seed outlined in the inventory as the next item to plant" width="240">
+</p>
 
 ## What it needs
 
