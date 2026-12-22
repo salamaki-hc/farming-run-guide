@@ -18,6 +18,7 @@ All in this repo, on `main`:
 - `origin` is `git@github.com:salamaki-hc/farming-run-guide.git` and the repo is public on GitHub (the Hub clones it). `git fetch origin` and check `main` is not behind `origin/main`.
 - `CHANGELOG.md` has at least one note under `## Unreleased` other than `- Nothing yet.`
 - `runelite-plugin.properties` contains `build=standard` and no `version=` line.
+- `README.md` matches what is being released: every "Unreleased" note that adds or changes a setting, panel section, patch type or run step is reflected in it (see "README and screenshots" in `AGENTS.md`). If not, update the README in the release commit. If a screenshot no longer matches the UI, say so in the final report; only the user can retake it, and it does not block the release.
 - Uncommitted changes are allowed only if they are what the "Unreleased" notes describe (the fix being released) or release docs. Anything unrelated: stop.
 - `JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew build` passes. Send its output to a file in the scratchpad and read the tail.
 - `../plugin-hub` has a clean working tree, with remotes `origin` (`salamaki-hc/plugin-hub`) and `upstream` (`runelite/plugin-hub`).

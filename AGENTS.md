@@ -52,6 +52,29 @@ Seed Vault Keeper (`../seed-vault-keeper`, 0.2.1 and later) writes the seed and 
 
 The config group is `farmingrunguide`. The plugin was renamed from Farm Run Planner (group `farmrunplanner`) before it was published, so no migration was written for that. Once the plugin is on the Plugin Hub, never rename the group or a key without a migration, because players would lose their saved run settings, seed choices and kit.
 
+## README and screenshots
+
+The README is the plugin's page on GitHub, where players land from the Plugin Hub. It describes the plugin for players, so keep it in step with the code:
+
+- A change that adds or renames a setting, panel section, patch type or step in the run updates the README in the same commit: the Settings table, "Patches it covers" (counts come from `stops.json`), "Getting started" and "Troubleshooting" as needed.
+- The panel's own messages are the source for Troubleshooting. Quote them as the panel shows them.
+
+Screenshots live in `docs/images/`. They come from the game, taken by the user (never by driving the client). Keep other plugins' overlays out of frame or cropped away, since readers cannot tell them apart from ours. Retake a shot when the part of the UI it shows changes.
+
+| File | Shows |
+|---|---|
+| `banner.png` | Shortest Path from the Tree Gnome Village spirit tree to the outlined fruit tree, with the progress box |
+| `panel-plan-top.png`, `panel-plan-bottom.png` | The side panel before a run, top and bottom halves, shown side by side |
+| `bank-tab.png` | The "farm run" bank tab with numbered slots, just after Start run |
+| `side-panel.png` | The side panel during a run, with Skip patch, Skip stop and End run |
+| `patch.png`, `patch-next.png` | Before and after planting at a herb patch: outline and seed, then the next stop's teleport |
+| `arrival.png` | Shortest Path's last tiles into an outlined patch |
+| `inventory.png`, `inventory-seed.png` | Kept for later use: the next teleport, then the next seed, outlined in the inventory |
+
+Still missing: Anchors mode in the panel. Add it once the user has used anchor runs.
+
+Spare and original shots are in the git-ignored `.superpowers/screenshots/`. Resize with `sips --resampleWidth` (1000 to 1200 px for wide shots) and recompress with `ffmpeg -i in.png -compression_level 100 -pred mixed out.png`; crop with ffmpeg's `crop=w:h:x:y`, since `sips --cropOffset` is ignored and crops from the centre. On GitHub, size README images with `width` (it ignores `height`) and put `align="top"` on images shown side by side.
+
 ## Releases
 
 The Plugin Hub builds from a pinned commit, not from tags or GitHub releases. That pin lives in `plugins/farming-run-guide` on `runelite/plugin-hub` master. Changes to it go through PRs from the `salamaki-hc/plugin-hub` fork, cloned at `../plugin-hub` with `upstream` set to `runelite/plugin-hub`. The file holds `repository=https://github.com/salamaki-hc/farming-run-guide.git` and `commit=<full hash>`.
