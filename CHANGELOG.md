@@ -4,6 +4,7 @@ Each version is a git tag on the commit that was sent to the RuneLite Plugin Hub
 
 ## Unreleased
 
+- Kastori patches are now visited flower, calquat, then fruit tree. The flower patch is the closest to where you arrive.
 - Long lines in the side panel (route patches, items to take, growing patches) now wrap inside the panel instead of being cut off at the right edge.
 
 ## 0.1.1, 21 December 2026

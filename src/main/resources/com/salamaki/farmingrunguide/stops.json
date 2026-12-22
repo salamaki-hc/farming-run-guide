@@ -247,6 +247,18 @@
    ],
    "patches": [
     {
+     "id": "kastori-flower",
+     "name": "Kastori flower",
+     "type": "FLOWER",
+     "regionId": 5423,
+     "varbit": 4773,
+     "location": [
+      1355,
+      3050,
+      0
+     ]
+    },
+    {
      "id": "kastori-calquat",
      "name": "Kastori calquat",
      "type": "CALQUAT",
@@ -267,18 +279,6 @@
      "location": [
       1350,
       3057,
-      0
-     ]
-    },
-    {
-     "id": "kastori-flower",
-     "name": "Kastori flower",
-     "type": "FLOWER",
-     "regionId": 5423,
-     "varbit": 4773,
-     "location": [
-      1355,
-      3050,
       0
      ]
     }
