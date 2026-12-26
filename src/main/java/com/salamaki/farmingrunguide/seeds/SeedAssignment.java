@@ -22,7 +22,7 @@ public class SeedAssignment
 			Integer seed = seedByPatchId.get(p.getId());
 			if (seed != null)
 			{
-				needed.merge(seed, p.getType().seedsPerPatch(), Integer::sum);
+				needed.merge(seed, SeedCatalog.perPlanting(seed), Integer::sum);
 			}
 		}
 		return needed;

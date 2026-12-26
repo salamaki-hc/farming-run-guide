@@ -167,6 +167,65 @@ public class RunBuilderTest
 	}
 
 	@Test
+	public void patchOrderSortsWithinStopAndUnlistedKeepDataOrder()
+	{
+		List<Stop> stops = List.of(
+			stop("kastori", 1, patch("kastori-flower", PatchType.FLOWER, null), patch("kastori-calquat", PatchType.CALQUAT, null),
+				patch("kastori-fruit", PatchType.FRUIT_TREE, null)),
+			stop("other", 2, patch("other-fruit", PatchType.FRUIT_TREE, null)));
+		status("kastori-flower", PatchCondition.HARVESTABLE);
+		status("kastori-calquat", PatchCondition.HARVESTABLE);
+		status("kastori-fruit", PatchCondition.HARVESTABLE);
+		status("other-fruit", PatchCondition.HARVESTABLE);
+		RunSettings s = settings(EnumSet.of(PatchType.FLOWER, PatchType.CALQUAT, PatchType.FRUIT_TREE))
+			.withPatchOrder(List.of("other-fruit", "kastori-fruit"));
+
+		RunPlan plan = build(stops, s);
+
+		// A listed patch never pulls its stop out of route order; within Kastori the listed fruit tree goes first.
+		assertEquals(List.of("kastori-fruit", "kastori-flower", "kastori-calquat", "other-fruit"), patchIds(plan));
+	}
+
+	@Test
+	public void anchoredTypeAnchorsEveryReadyPatchOfIt()
+	{
+		List<Stop> stops = List.of(
+			stop("a", 1, patch("a-hops", PatchType.HOPS, null), patch("a-flower", PatchType.FLOWER, null)),
+			stop("b", 2, patch("b-hops", PatchType.HOPS, null)),
+			stop("c", 3, patch("c-hops", PatchType.HOPS, null), patch("c-herb", PatchType.HERB, null)),
+			stop("d", 4, patch("d-hops", PatchType.HOPS, null)));
+		status("a-hops", PatchCondition.HARVESTABLE);
+		status("a-flower", PatchCondition.HARVESTABLE);
+		status("b-hops", PatchCondition.HARVESTABLE);
+		statuses.put("c-hops", new PatchStatus(PatchCondition.GROWING, NOW + 24 * 3600));
+		status("c-herb", PatchCondition.HARVESTABLE);
+		status("d-hops", PatchCondition.HARVESTABLE);
+		// Hops is not a ticked type: anchoring the type is enough. A left-out patch stays out.
+		RunSettings s = settings(EnumSet.of(PatchType.FLOWER, PatchType.HERB)).withMode(RunMode.ANCHORS)
+			.withAnchorTypes(Set.of(PatchType.HOPS)).withExcludedPatches(Set.of("d-hops"));
+
+		RunPlan plan = build(stops, s);
+
+		assertEquals(List.of("a-hops", "a-flower", "b-hops"), patchIds(plan));
+		assertTrue(plan.getStops().get(0).getPatches().get(0).isAnchor());
+		assertTrue(plan.getStops().get(0).getPatches().get(1).isAddOn());
+		assertTrue(plan.getStops().get(1).getPatches().get(0).isAnchor());
+	}
+
+	@Test
+	public void anchoredTypeIgnoredInEverythingReadyMode()
+	{
+		List<Stop> stops = List.of(stop("a", 1, patch("a-hops", PatchType.HOPS, null), patch("a-flower", PatchType.FLOWER, null)));
+		status("a-hops", PatchCondition.HARVESTABLE);
+		status("a-flower", PatchCondition.HARVESTABLE);
+
+		RunPlan plan = build(stops, settings(EnumSet.of(PatchType.FLOWER)).withAnchorTypes(Set.of(PatchType.HOPS)));
+
+		assertEquals(List.of("a-flower"), patchIds(plan));
+		assertFalse(plan.getStops().get(0).getPatches().get(0).isAnchor());
+	}
+
+	@Test
 	public void anchorsModeAddsWalkLinkedStop()
 	{
 		List<Stop> near = List.of(

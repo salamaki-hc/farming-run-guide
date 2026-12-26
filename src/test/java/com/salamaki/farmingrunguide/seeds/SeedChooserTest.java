@@ -88,6 +88,23 @@ public class SeedChooserTest
 	}
 
 	@Test
+	public void hopsCountSeedsPerSeedNotPerType()
+	{
+		int jute = 5306;
+		int wildblood = 5311;
+		List<Patch> hops = patches(PatchType.HOPS, false, 2);
+		SeedPrefs prefs = new SeedPrefs(Map.of(), Map.of(PatchType.HOPS, jute));
+
+		SeedAssignment a = SeedChooser.assign(hops, prefs, Optional.empty(), account().item(jute, 5).item(wildblood, 4).build());
+
+		// Jute takes 3, so 5 covers one patch; the other falls back to wildblood, which takes 4.
+		assertEquals(Integer.valueOf(jute), a.getSeedByPatchId().get(hops.get(0).getId()));
+		assertEquals(Integer.valueOf(wildblood), a.getSeedByPatchId().get(hops.get(1).getId()));
+		assertEquals(Map.of(jute, 3, wildblood, 4), a.seedsNeeded(hops));
+		assertEquals(List.of(new Shortfall(jute, 6, 5)), a.getShortfalls());
+	}
+
+	@Test
 	public void allotmentTakesThreeSeeds()
 	{
 		List<Patch> allots = patches(PatchType.ALLOTMENT, false, 2);

@@ -322,12 +322,67 @@
      ]
     }
    ],
+   "walkLinks": [
+    {
+     "toStopId": "aldarin",
+     "tiles": 110
+    }
+   ]
+  },
+  {
+   "id": "aldarin",
+   "name": "Aldarin",
+   "routeOrder": 4,
+   "arrivalPoint": [
+    1365,
+    2939,
+    0
+   ],
+   "patches": [
+    {
+     "id": "aldarin-hops",
+     "name": "Aldarin hops",
+     "type": "HOPS",
+     "regionId": 5421,
+     "varbit": 4771,
+     "location": [
+      1365,
+      2939,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "ring-ckq",
+     "label": "Fairy ring CKQ (Aldarin)",
+     "kind": "FAIRY_RING",
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "FAIRYTALE_I__GROWING_PAINS",
+       "amount": 0
+      },
+      {
+       "kind": "ITEM",
+       "key": "772",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "aldarin-walk",
+     "label": "Walk from previous stop",
+     "kind": "WALK",
+     "walkFromStopId": "kastori"
+    }
+   ],
    "walkLinks": []
   },
   {
    "id": "civitas",
    "name": "Civitas illa Fortis",
-   "routeOrder": 4,
+   "routeOrder": 5,
    "arrivalPoint": [
     1584,
     3097,
@@ -427,7 +482,7 @@
   {
    "id": "avium-savannah",
    "name": "Avium Savannah",
-   "routeOrder": 5,
+   "routeOrder": 6,
    "arrivalPoint": [
     1687,
     2975,
@@ -491,7 +546,7 @@
   {
    "id": "auburnvale",
    "name": "Auburnvale",
-   "routeOrder": 6,
+   "routeOrder": 7,
    "arrivalPoint": [
     1366,
     3316,
@@ -555,7 +610,7 @@
   {
    "id": "falador",
    "name": "Falador (south)",
-   "routeOrder": 7,
+   "routeOrder": 8,
    "arrivalPoint": [
     3055,
     3307,
@@ -660,7 +715,7 @@
   {
    "id": "falador-park",
    "name": "Falador Park",
-   "routeOrder": 8,
+   "routeOrder": 9,
    "arrivalPoint": [
     3004,
     3376,
@@ -729,7 +784,7 @@
   {
    "id": "taverley",
    "name": "Taverley",
-   "routeOrder": 9,
+   "routeOrder": 10,
    "arrivalPoint": [
     2933,
     3438,
@@ -788,7 +843,7 @@
   {
    "id": "varrock",
    "name": "Varrock",
-   "routeOrder": 10,
+   "routeOrder": 11,
    "arrivalPoint": [
     3226,
     3456,
@@ -841,7 +896,7 @@
   {
    "id": "lumbridge",
    "name": "Lumbridge",
-   "routeOrder": 11,
+   "routeOrder": 12,
    "arrivalPoint": [
     3190,
     3231,
@@ -889,12 +944,90 @@
      "requirements": []
     }
    ],
+   "walkLinks": [
+    {
+     "toStopId": "lumbridge-hops",
+     "tiles": 90
+    }
+   ]
+  },
+  {
+   "id": "lumbridge-hops",
+   "name": "Lumbridge hops",
+   "routeOrder": 13,
+   "arrivalPoint": [
+    3229,
+    3315,
+    0
+   ],
+   "patches": [
+    {
+     "id": "lumbridge-hops",
+     "name": "Lumbridge hops",
+     "type": "HOPS",
+     "regionId": 12851,
+     "varbit": 4771,
+     "location": [
+      3229,
+      3315,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "combat-bracelet-champions",
+     "label": "Combat bracelet (Champions' Guild)",
+     "kind": "ITEM",
+     "itemIds": [
+      11972,
+      11974,
+      11118,
+      11120,
+      11122,
+      11124
+     ],
+     "requirements": []
+    },
+    {
+     "id": "lumbridge-hops-walk",
+     "label": "Walk from previous stop",
+     "kind": "WALK",
+     "walkFromStopId": "lumbridge"
+    },
+    {
+     "id": "lumbridge-spell",
+     "label": "Lumbridge Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 1,
+      "556": 3,
+      "557": 1
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 31
+      }
+     ]
+    },
+    {
+     "id": "lumbridge-tab",
+     "label": "Lumbridge teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      8008
+     ],
+     "requirements": []
+    }
+   ],
    "walkLinks": []
   },
   {
    "id": "port-phasmatys",
    "name": "Port Phasmatys",
-   "routeOrder": 12,
+   "routeOrder": 14,
    "arrivalPoint": [
     3602,
     3530,
@@ -984,7 +1117,7 @@
   {
    "id": "catherby",
    "name": "Catherby",
-   "routeOrder": 13,
+   "routeOrder": 15,
    "arrivalPoint": [
     2810,
     3462,
@@ -1082,9 +1215,92 @@
    "walkLinks": []
   },
   {
+   "id": "seers-hops",
+   "name": "Seers' Village hops",
+   "routeOrder": 16,
+   "arrivalPoint": [
+    2667,
+    3526,
+    0
+   ],
+   "patches": [
+    {
+     "id": "seers-hops",
+     "name": "Seers' Village hops",
+     "type": "HOPS",
+     "regionId": 10551,
+     "varbit": 4771,
+     "location": [
+      2667,
+      3526,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "ring-als",
+     "label": "Fairy ring ALS (McGrubor's Wood)",
+     "kind": "FAIRY_RING",
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "FAIRYTALE_I__GROWING_PAINS",
+       "amount": 0
+      },
+      {
+       "kind": "ITEM",
+       "key": "772",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "combat-bracelet-ranging",
+     "label": "Combat bracelet (Ranging Guild)",
+     "kind": "ITEM",
+     "itemIds": [
+      11972,
+      11974,
+      11118,
+      11120,
+      11122,
+      11124
+     ],
+     "requirements": []
+    },
+    {
+     "id": "camelot-spell",
+     "label": "Camelot Teleport",
+     "kind": "SPELL",
+     "runes": {
+      "563": 1,
+      "556": 5
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 45
+      }
+     ]
+    },
+    {
+     "id": "camelot-tab",
+     "label": "Camelot teleport tablet",
+     "kind": "ITEM",
+     "itemIds": [
+      8010
+     ],
+     "requirements": []
+    }
+   ],
+   "walkLinks": []
+  },
+  {
    "id": "ardougne",
    "name": "Ardougne (north)",
-   "routeOrder": 14,
+   "routeOrder": 17,
    "arrivalPoint": [
     2668,
     3375,
@@ -1186,9 +1402,94 @@
    "walkLinks": []
   },
   {
+   "id": "yanille",
+   "name": "Yanille",
+   "routeOrder": 18,
+   "arrivalPoint": [
+    2576,
+    3105,
+    0
+   ],
+   "patches": [
+    {
+     "id": "yanille-hops",
+     "name": "Yanille hops",
+     "type": "HOPS",
+     "regionId": 10288,
+     "varbit": 4771,
+     "location": [
+      2576,
+      3105,
+      0
+     ]
+    }
+   ],
+   "arrivals": [
+    {
+     "id": "ring-ciq",
+     "label": "Fairy ring CIQ",
+     "kind": "FAIRY_RING",
+     "requirements": [
+      {
+       "kind": "QUEST",
+       "key": "FAIRYTALE_I__GROWING_PAINS",
+       "amount": 0
+      },
+      {
+       "kind": "ITEM",
+       "key": "772",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "watchtower-spell-yanille",
+     "label": "Watchtower Teleport (Yanille)",
+     "kind": "SPELL",
+     "runes": {
+      "563": 2,
+      "557": 2
+     },
+     "requirements": [
+      {
+       "kind": "SKILL",
+       "key": "MAGIC",
+       "amount": 58
+      },
+      {
+       "kind": "QUEST",
+       "key": "WATCHTOWER",
+       "amount": 0
+      },
+      {
+       "kind": "DIARY",
+       "key": "ARDOUGNE_HARD",
+       "amount": 0
+      }
+     ]
+    },
+    {
+     "id": "watchtower-tab-yanille",
+     "label": "Watchtower teleport tablet (Yanille)",
+     "kind": "ITEM",
+     "itemIds": [
+      8012
+     ],
+     "requirements": [
+      {
+       "kind": "DIARY",
+       "key": "ARDOUGNE_HARD",
+       "amount": 0
+      }
+     ]
+    }
+   ],
+   "walkLinks": []
+  },
+  {
    "id": "gnome-stronghold",
    "name": "Gnome Stronghold",
-   "routeOrder": 15,
+   "routeOrder": 19,
    "arrivalPoint": [
     2461,
     3444,
@@ -1248,7 +1549,7 @@
   {
    "id": "tree-gnome-village",
    "name": "Tree Gnome Village",
-   "routeOrder": 16,
+   "routeOrder": 20,
    "arrivalPoint": [
     2488,
     3180,
@@ -1287,7 +1588,7 @@
   {
    "id": "lletya",
    "name": "Lletya",
-   "routeOrder": 17,
+   "routeOrder": 21,
    "arrivalPoint": [
     2346,
     3165,
@@ -1328,7 +1629,7 @@
   {
    "id": "prifddinas",
    "name": "Prifddinas",
-   "routeOrder": 18,
+   "routeOrder": 22,
    "arrivalPoint": [
     3290,
     6098,
@@ -1399,7 +1700,7 @@
   {
    "id": "brimhaven",
    "name": "Brimhaven",
-   "routeOrder": 19,
+   "routeOrder": 23,
    "arrivalPoint": [
     2764,
     3215,
@@ -1467,7 +1768,7 @@
   {
    "id": "tai-bwo-wannai",
    "name": "Tai Bwo Wannai",
-   "routeOrder": 20,
+   "routeOrder": 24,
    "arrivalPoint": [
     2795,
     3104,
@@ -1531,7 +1832,7 @@
   {
    "id": "great-conch",
    "name": "Great Conch",
-   "routeOrder": 21,
+   "routeOrder": 25,
    "arrivalPoint": [
     3178,
     2447,
@@ -1580,7 +1881,7 @@
   {
    "id": "troll-stronghold",
    "name": "Troll Stronghold",
-   "routeOrder": 22,
+   "routeOrder": 26,
    "arrivalPoint": [
     2828,
     3693,
@@ -1657,7 +1958,7 @@
   {
    "id": "weiss",
    "name": "Weiss",
-   "routeOrder": 23,
+   "routeOrder": 27,
    "arrivalPoint": [
     2847,
     3934,
@@ -1704,7 +2005,7 @@
   {
    "id": "harmony",
    "name": "Harmony Island",
-   "routeOrder": 24,
+   "routeOrder": 28,
    "arrivalPoint": [
     3791,
     2840,
@@ -1757,7 +2058,7 @@
   {
    "id": "fossil-island",
    "name": "Fossil Island",
-   "routeOrder": 25,
+   "routeOrder": 29,
    "arrivalPoint": [
     3706,
     3838,

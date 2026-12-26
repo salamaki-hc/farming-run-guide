@@ -57,6 +57,12 @@ public interface FarmingRunGuideConfig extends Config
 		return true;
 	}
 
+	@ConfigItem(keyName = "hops", name = "Hops", description = "Include hops patches", section = patchTypes, position = 8)
+	default boolean hops()
+	{
+		return false;
+	}
+
 	@ConfigItem(keyName = "includeProtected", name = "Protected patches",
 		description = "Always include disease-free patches you have unlocked, even when their type is off", position = 10)
 	default boolean includeProtected()

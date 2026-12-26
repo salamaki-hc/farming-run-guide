@@ -504,8 +504,8 @@ public class FarmingRunGuidePlugin extends Plugin implements PanelActions
 		RunPlan newPlan = RunBuilder.build(stops, statuses, settings, prefs, plantableSet, account, now);
 		ItemPlan newItems = ItemPlan.of(newPlan, kit, account);
 		RunPlan readyPlan = settings.getMode() == RunMode.ANCHORS
-			? RunBuilder.build(stops, statuses, settings.withMode(RunMode.EVERYTHING_READY).withTypes(EnumSet.allOf(PatchType.class))
-				.withExcludedPatches(Set.of()), prefs, plantableSet, account, now)
+			? RunBuilder.build(stops, statuses, settings.withMode(RunMode.EVERYTHING_READY).withTypes(EnumSet.allOf(PatchType.class)),
+				prefs, plantableSet, account, now)
 			: RunPlan.empty();
 		plan = newPlan;
 		items = newItems;
@@ -567,6 +567,10 @@ public class FarmingRunGuidePlugin extends Plugin implements PanelActions
 		{
 			types.add(PatchType.CALQUAT);
 		}
+		if (config.hops())
+		{
+			types.add(PatchType.HOPS);
+		}
 		return RunSettings.defaults()
 			.withTypes(types)
 			.withIncludeProtected(config.includeProtected())
@@ -600,7 +604,8 @@ public class FarmingRunGuidePlugin extends Plugin implements PanelActions
 		String summary = plan.getStops().isEmpty()
 			? "Nothing to do right now."
 			: plan.getStops().size() + " stops, " + plan.patchCount() + " patches"
-				+ (settings.getMode() == RunMode.ANCHORS ? ", " + settings.getAnchors().size() + " anchors" : "");
+				+ (settings.getMode() == RunMode.ANCHORS ? ", " + plan.getStops().stream().flatMap(s -> s.getPatches().stream())
+					.filter(PlannedPatch::isAnchor).count() + " anchors" : "");
 
 		List<PanelView.StopRow> stopRows = new ArrayList<>();
 		List<String> warnings = new ArrayList<>();
@@ -625,7 +630,6 @@ public class FarmingRunGuidePlugin extends Plugin implements PanelActions
 		}
 
 		List<PanelView.PatchRow> excluded = new ArrayList<>();
-		List<PanelView.PatchRow> anchorCandidates = new ArrayList<>();
 		for (Stop s : stops)
 		{
 			for (Patch p : s.getPatches())
@@ -636,14 +640,22 @@ public class FarmingRunGuidePlugin extends Plugin implements PanelActions
 				}
 			}
 		}
+		// Ready patches by type, in route order. A type anchored with nothing ready still shows, so it can be unticked.
+		Map<PatchType, List<PanelView.PatchRow>> readyByType = new EnumMap<>(PatchType.class);
+		settings.getAnchorTypes().forEach(t -> readyByType.put(t, new ArrayList<>()));
 		for (PlannedStop s : readyPlan.getStops())
 		{
 			for (PlannedPatch p : s.getPatches())
 			{
-				anchorCandidates.add(new PanelView.PatchRow(p.getPatch().getId(), p.getPatch().getName(),
-					settings.getAnchors().contains(p.getPatch().getId()), false));
+				PatchType type = p.getPatch().getType();
+				boolean anchor = settings.getAnchors().contains(p.getPatch().getId()) || settings.getAnchorTypes().contains(type);
+				readyByType.computeIfAbsent(type, t -> new ArrayList<>())
+					.add(new PanelView.PatchRow(p.getPatch().getId(), p.getPatch().getName(), anchor, false));
 			}
 		}
+		List<PanelView.AnchorGroup> anchorGroups = new ArrayList<>();
+		readyByType.forEach((type, rows) ->
+			anchorGroups.add(new PanelView.AnchorGroup(type, plural(type), settings.getAnchorTypes().contains(type), rows)));
 
 		List<String> itemLines = new ArrayList<>();
 		if (!items.getWorn().isEmpty())
@@ -729,8 +741,9 @@ public class FarmingRunGuidePlugin extends Plugin implements PanelActions
 			.collect(Collectors.toList());
 		boolean running = guide.getProgress() != null;
 		String runText = running ? String.join(". ", guide.getLines()) : "";
-		return new PanelView(notices, settings.getMode(), summary, bankOpen, running, runText, stopRows, excluded, anchorCandidates,
-			notSeen, growing, itemLines, warnings, missing, seedRows, kitSummary);
+		return new PanelView(notices, settings.getMode(), summary, bankOpen, running, runText, stopRows, excluded, anchorGroups,
+			notSeen, growing, itemLines, warnings, missing, seedRows, kitSummary,
+			!settings.getRouteOrder().isEmpty() || !settings.getPatchOrder().isEmpty());
 	}
 
 	private static String duration(long seconds)
@@ -821,8 +834,33 @@ public class FarmingRunGuidePlugin extends Plugin implements PanelActions
 				return "Fruit tree";
 			case HARDWOOD_TREE:
 				return "Hardwood";
+			case HOPS:
+				return "Hops";
 			default:
 				return "Calquat";
+		}
+	}
+
+	private static String plural(PatchType type)
+	{
+		switch (type)
+		{
+			case HERB:
+				return "Herbs";
+			case ALLOTMENT:
+				return "Allotments";
+			case FLOWER:
+				return "Flowers";
+			case TREE:
+				return "Trees";
+			case FRUIT_TREE:
+				return "Fruit trees";
+			case HARDWOOD_TREE:
+				return "Hardwood trees";
+			case HOPS:
+				return "Hops";
+			default:
+				return "Calquats";
 		}
 	}
 
@@ -947,8 +985,30 @@ public class FarmingRunGuidePlugin extends Plugin implements PanelActions
 	}
 
 	@Override
+	public void setAnchorType(PatchType type, boolean anchor)
+	{
+		RunSettings s = storedRun();
+		Set<PatchType> set = EnumSet.noneOf(PatchType.class);
+		set.addAll(s.getAnchorTypes());
+		if (anchor)
+		{
+			set.add(type);
+		}
+		else
+		{
+			set.remove(type);
+		}
+		store.saveRun(s.withAnchorTypes(set));
+		dirty = true;
+	}
+
+	@Override
 	public void moveStop(String stopId, boolean up)
 	{
+		if (guide.getProgress() != null)
+		{
+			return;
+		}
 		RunSettings s = storedRun();
 		List<String> order = new ArrayList<>(s.getRouteOrder());
 		stops.stream().map(Stop::getId).filter(id -> !order.contains(id)).forEach(order::add);
@@ -964,6 +1024,48 @@ public class FarmingRunGuidePlugin extends Plugin implements PanelActions
 		int at = order.indexOf(neighbour);
 		order.add(up ? at : at + 1, stopId);
 		store.saveRun(s.withRouteOrder(order));
+		dirty = true;
+	}
+
+	@Override
+	public void movePatch(String patchId, boolean up)
+	{
+		if (guide.getProgress() != null)
+		{
+			return;
+		}
+		Optional<PlannedStop> stop = plan.getStops().stream()
+			.filter(s -> s.getPatches().stream().anyMatch(p -> p.getPatch().getId().equals(patchId))).findFirst();
+		if (stop.isEmpty())
+		{
+			return;
+		}
+		RunSettings s = storedRun();
+		List<String> order = new ArrayList<>(s.getPatchOrder());
+		stops.stream().flatMap(st -> st.getPatches().stream()).map(Patch::getId).filter(id -> !order.contains(id)).forEach(order::add);
+		List<String> planned = stop.get().getPatches().stream().map(p -> p.getPatch().getId()).collect(Collectors.toList());
+		int i = planned.indexOf(patchId);
+		int j = up ? i - 1 : i + 1;
+		if (j < 0 || j >= planned.size())
+		{
+			return;
+		}
+		String neighbour = planned.get(j);
+		order.remove(patchId);
+		int at = order.indexOf(neighbour);
+		order.add(up ? at : at + 1, patchId);
+		store.saveRun(s.withPatchOrder(order));
+		dirty = true;
+	}
+
+	@Override
+	public void resetOrder()
+	{
+		if (guide.getProgress() != null)
+		{
+			return;
+		}
+		store.saveRun(storedRun().withRouteOrder(List.of()).withPatchOrder(List.of()));
 		dirty = true;
 	}
 

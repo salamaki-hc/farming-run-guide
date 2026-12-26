@@ -20,7 +20,7 @@ It only plans, highlights and draws paths. It never clicks anything for you.
 
 ### 1. Plan
 
-The side panel suggests a run as soon as you log in: every stop in route order, the teleport it uses, and each patch with its state and the seed going in. Untick a patch to leave it out, or move a stop earlier or later with its arrows. Further down are what to take from the bank, your seed choices, every patch still growing with when it will be ready, and any patch Time Tracking has not seen yet.
+The side panel suggests a run as soon as you log in: every stop in route order, the teleport it uses, and each patch with its state and the seed going in. Untick a patch to leave it out. Move a stop earlier or later with its arrows, or a patch earlier or later within its stop. **Reset order** puts both back to the default. The order is fixed once a run starts. Further down are what to take from the bank, your seed choices, every patch still growing with when it will be ready, and any patch Time Tracking has not seen yet.
 
 <p>
 <img src="docs/images/panel-plan-top.png" alt="The side panel before a run: run mode, the route with a teleport per stop, and each patch with its state and seed" width="260" align="top">
@@ -63,10 +63,10 @@ Before you leave, the panel lists anything still missing from your inventory, an
 ## Choosing what to visit
 
 - **Everything ready** (the default). Every patch of the types you ticked that is ready now, or will be within a few minutes, in one route. Herbs, fruit trees, calquats and anything else share the same run: Catherby herb and fruit tree are one stop.
-- **Anchors.** Tick the patches the run is really for, say the calquats and the hardwood trees, and any ready patch a short walk from them is added for you. The Kastori fruit tree comes along with the Kastori calquat, Brimhaven with Tai Bwo Wannai.
+- **Anchors.** Tick the patches the run is really for, say the calquats and the hardwood trees, and any ready patch a short walk from them is added for you. Tick a type's heading instead, say Hops, and every hops patch is an anchor whenever it is ready, this run and every run after. The Kastori fruit tree comes along with the Kastori calquat, Brimhaven with Tai Bwo Wannai.
 - **Protected patches.** Disease-free patches you have unlocked (Hosidius with the Kourend & Kebos easy diary, Troll Stronghold, Weiss, Harmony, the Farming Guild allotments, the Falador Park tree) get their own seed choice. Put ranarrs on the protected herb patches and irits everywhere else. The "Protected patches" setting adds them to a run even when their patch type is off.
 
-Patches with nothing to harvest and nothing to plant are skipped. With [Seed Vault Keeper](https://github.com/salamaki-hc/seed-vault-keeper) installed, only the seeds you marked for planting are offered.
+Patches with nothing to harvest and nothing to plant are skipped. With [Seed Vault Keeper](https://github.com/salamaki-hc/seed-vault-keeper) installed, only the seeds you marked for planting are offered. Seeds it doesn't track, like hops, are offered as normal.
 
 ## Patches it covers
 
@@ -79,8 +79,9 @@ Patches with nothing to harvest and nothing to plant are skipped. With [Seed Vau
 | Fruit trees | 7, including Lletya and the Farming Guild |
 | Hardwood trees | 4: Fossil Island and Avium Savannah |
 | Calquats | 3: Tai Bwo Wannai, Kastori and the Great Conch |
+| Hops | 4: Lumbridge, Seers' Village, Yanille and Aldarin. Off by default. |
 
-Not covered yet: bushes, hops, cactus, mushroom, belladonna, seaweed, celastrus, redwood, spirit trees, crystal, anima and hespori.
+Not covered yet: the Entrana hops patch, bushes, cactus, mushroom, belladonna, seaweed, celastrus, redwood, spirit trees, crystal, anima and hespori.
 
 ## What it needs
 
@@ -89,20 +90,21 @@ Not covered yet: bushes, hops, cactus, mushroom, belladonna, seaweed, celastrus,
 | Time Tracking (built in) | Where patch states come from. Visit a patch once so it is known. |
 | Bank Tags (built in) | The farm run bank tab. |
 | Shortest Path (Plugin Hub) | The path to each stop. Without it the run still works, you just find your own way. |
-| Seed Vault Keeper (Plugin Hub, optional) | Limits seeds to the ones you marked for planting. |
+| Seed Vault Keeper (Plugin Hub, optional) | Limits its seeds to the ones you marked for planting. |
 
 ## Settings
 
 | Setting | Default | What it does |
 |---|---|---|
 | Herbs, Allotments, Flowers, Trees, Fruit trees, Hardwood trees, Calquats | on | Patch types a run includes |
+| Hops | off | Include hops patches. Hops take 4 seeds; jute, flax, hemp and cotton take 3. |
 | Protected patches | on | Add unlocked disease-free patches even when their type is off |
 | Ready within | 10 min | Include patches that will be ready this soon |
 | Add-on walk (tiles) | 120 | In anchor runs, how far from an anchor a ready patch can be and still be added |
 | Bank tab layout | Zig-zag | Zig-zag puts your worn items in one two-row block and zig-zags the rest from the third row, like Inventory Setups. Rows puts each group on its own rows |
 | Wait for compost | on | A planted patch counts as done only once Time Tracking has seen it composted |
 
-Run mode, anchors, left-out patches, route order, seed choices and your kit are set from the side panel and saved per account.
+Run mode, anchors, left-out patches, stop and patch order, seed choices and your kit are set from the side panel and saved per account.
 
 ## Troubleshooting
 

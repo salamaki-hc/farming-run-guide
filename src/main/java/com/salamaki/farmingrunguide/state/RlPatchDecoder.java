@@ -55,6 +55,8 @@ final class RlPatchDecoder
 				return hardwoodTree(value);
 			case CALQUAT:
 				return calquat(value);
+			case HOPS:
+				return hops(value);
 			default:
 				return null;
 		}
@@ -1381,6 +1383,267 @@ final class RlPatchDecoder
 			return new RlPatchState(RlProduce.CALQUAT, RlCropState.GROWING, RlProduce.CALQUAT.getStages() - 1);
 		}
 		if (value >= 35 && value <= 255)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		return null;
+	}
+
+	private static RlPatchState hops(int value)
+	{
+		if (value >= 0 && value <= 3)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3 - value);
+		}
+		if (value >= 4 && value <= 7)
+		{
+			return new RlPatchState(RlProduce.HAMMERSTONE, RlCropState.GROWING, value - 4);
+		}
+		if (value >= 8 && value <= 10)
+		{
+			return new RlPatchState(RlProduce.HAMMERSTONE, RlCropState.HARVESTABLE, 10 - value);
+		}
+		if (value >= 11 && value <= 13)
+		{
+			return new RlPatchState(RlProduce.HAMMERSTONE, RlCropState.DISEASED, value - 10);
+		}
+		if (value >= 14 && value <= 18)
+		{
+			return new RlPatchState(RlProduce.ASGARNIAN, RlCropState.GROWING, value - 14);
+		}
+		if (value >= 19 && value <= 21)
+		{
+			return new RlPatchState(RlProduce.ASGARNIAN, RlCropState.HARVESTABLE, 21 - value);
+		}
+		if (value >= 22 && value <= 25)
+		{
+			return new RlPatchState(RlProduce.ASGARNIAN, RlCropState.DISEASED, value - 21);
+		}
+		if (value >= 26 && value <= 31)
+		{
+			return new RlPatchState(RlProduce.YANILLIAN, RlCropState.GROWING, value - 26);
+		}
+		if (value >= 32 && value <= 34)
+		{
+			return new RlPatchState(RlProduce.YANILLIAN, RlCropState.HARVESTABLE, 34 - value);
+		}
+		if (value >= 35 && value <= 39)
+		{
+			return new RlPatchState(RlProduce.YANILLIAN, RlCropState.DISEASED, value - 34);
+		}
+		if (value >= 40 && value <= 46)
+		{
+			return new RlPatchState(RlProduce.KRANDORIAN, RlCropState.GROWING, value - 40);
+		}
+		if (value >= 47 && value <= 49)
+		{
+			return new RlPatchState(RlProduce.KRANDORIAN, RlCropState.HARVESTABLE, 49 - value);
+		}
+		if (value >= 50 && value <= 55)
+		{
+			return new RlPatchState(RlProduce.KRANDORIAN, RlCropState.DISEASED, value - 49);
+		}
+		if (value >= 56 && value <= 63)
+		{
+			return new RlPatchState(RlProduce.WILDBLOOD, RlCropState.GROWING, value - 56);
+		}
+		if (value >= 64 && value <= 66)
+		{
+			return new RlPatchState(RlProduce.WILDBLOOD, RlCropState.HARVESTABLE, 66 - value);
+		}
+		if (value >= 67 && value <= 73)
+		{
+			return new RlPatchState(RlProduce.WILDBLOOD, RlCropState.DISEASED, value - 66);
+		}
+		if (value >= 74 && value <= 77)
+		{
+			return new RlPatchState(RlProduce.BARLEY, RlCropState.GROWING, value - 74);
+		}
+		if (value >= 78 && value <= 80)
+		{
+			return new RlPatchState(RlProduce.BARLEY, RlCropState.HARVESTABLE, 80 - value);
+		}
+		if (value >= 81 && value <= 83)
+		{
+			return new RlPatchState(RlProduce.BARLEY, RlCropState.DISEASED, value - 80);
+		}
+		if (value >= 84 && value <= 88)
+		{
+			return new RlPatchState(RlProduce.JUTE, RlCropState.GROWING, value - 84);
+		}
+		if (value >= 89 && value <= 91)
+		{
+			return new RlPatchState(RlProduce.JUTE, RlCropState.HARVESTABLE, 91 - value);
+		}
+		if (value >= 92 && value <= 95)
+		{
+			return new RlPatchState(RlProduce.JUTE, RlCropState.DISEASED, value - 91);
+		}
+		if (value >= 96 && value <= 98)
+		{
+			return new RlPatchState(RlProduce.FLAX, RlCropState.GROWING, value - 96);
+		}
+		if (value >= 99 && value <= 101)
+		{
+			return new RlPatchState(RlProduce.FLAX, RlCropState.HARVESTABLE, 101 - value);
+		}
+		if (value >= 102 && value <= 103)
+		{
+			return new RlPatchState(RlProduce.FLAX, RlCropState.DISEASED, value - 101);
+		}
+		if (value >= 104 && value <= 107)
+		{
+			return new RlPatchState(RlProduce.HEMP, RlCropState.GROWING, value - 104);
+		}
+		if (value >= 108 && value <= 110)
+		{
+			return new RlPatchState(RlProduce.HEMP, RlCropState.HARVESTABLE, 110 - value);
+		}
+		if (value >= 111 && value <= 113)
+		{
+			return new RlPatchState(RlProduce.HEMP, RlCropState.DISEASED, value - 110);
+		}
+		if (value >= 114 && value <= 118)
+		{
+			return new RlPatchState(RlProduce.COTTON, RlCropState.GROWING, value - 114);
+		}
+		if (value >= 119 && value <= 121)
+		{
+			return new RlPatchState(RlProduce.COTTON, RlCropState.HARVESTABLE, 121 - value);
+		}
+		if (value >= 122 && value <= 125)
+		{
+			return new RlPatchState(RlProduce.COTTON, RlCropState.DISEASED, value - 121);
+		}
+		if (value >= 126 && value <= 131)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 132 && value <= 135)
+		{
+			return new RlPatchState(RlProduce.HAMMERSTONE, RlCropState.GROWING, value - 132);
+		}
+		if (value >= 136 && value <= 138)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 139 && value <= 141)
+		{
+			return new RlPatchState(RlProduce.HAMMERSTONE, RlCropState.DEAD, value - 138);
+		}
+		if (value >= 142 && value <= 146)
+		{
+			return new RlPatchState(RlProduce.ASGARNIAN, RlCropState.GROWING, value - 142);
+		}
+		if (value >= 147 && value <= 149)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 150 && value <= 153)
+		{
+			return new RlPatchState(RlProduce.ASGARNIAN, RlCropState.DEAD, value - 149);
+		}
+		if (value >= 154 && value <= 159)
+		{
+			return new RlPatchState(RlProduce.YANILLIAN, RlCropState.GROWING, value - 154);
+		}
+		if (value >= 160 && value <= 162)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 163 && value <= 167)
+		{
+			return new RlPatchState(RlProduce.YANILLIAN, RlCropState.DEAD, value - 162);
+		}
+		if (value >= 168 && value <= 174)
+		{
+			return new RlPatchState(RlProduce.KRANDORIAN, RlCropState.GROWING, value - 168);
+		}
+		if (value >= 175 && value <= 177)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 178 && value <= 183)
+		{
+			return new RlPatchState(RlProduce.KRANDORIAN, RlCropState.DEAD, value - 177);
+		}
+		if (value >= 184 && value <= 191)
+		{
+			return new RlPatchState(RlProduce.WILDBLOOD, RlCropState.GROWING, value - 184);
+		}
+		if (value >= 192 && value <= 194)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 195 && value <= 201)
+		{
+			return new RlPatchState(RlProduce.WILDBLOOD, RlCropState.DEAD, value - 194);
+		}
+		if (value >= 202 && value <= 205)
+		{
+			return new RlPatchState(RlProduce.BARLEY, RlCropState.GROWING, value - 202);
+		}
+		if (value >= 206 && value <= 208)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 209 && value <= 211)
+		{
+			return new RlPatchState(RlProduce.BARLEY, RlCropState.DEAD, value - 208);
+		}
+		if (value >= 212 && value <= 216)
+		{
+			return new RlPatchState(RlProduce.JUTE, RlCropState.GROWING, value - 212);
+		}
+		if (value >= 217 && value <= 219)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 220 && value <= 223)
+		{
+			return new RlPatchState(RlProduce.JUTE, RlCropState.DEAD, value - 219);
+		}
+		if (value >= 224 && value <= 226)
+		{
+			return new RlPatchState(RlProduce.FLAX, RlCropState.GROWING, value - 224);
+		}
+		if (value >= 227 && value <= 229)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 230 && value <= 231)
+		{
+			return new RlPatchState(RlProduce.FLAX, RlCropState.DEAD, value - 229);
+		}
+		if (value >= 232 && value <= 235)
+		{
+			return new RlPatchState(RlProduce.HEMP, RlCropState.GROWING, value - 232);
+		}
+		if (value >= 236 && value <= 238)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 239 && value <= 240)
+		{
+			return new RlPatchState(RlProduce.HEMP, RlCropState.DEAD, value - 238);
+		}
+		if (value == 241)
+		{
+			return new RlPatchState(RlProduce.HEMP, RlCropState.DEAD, 3);
+		}
+		if (value >= 242 && value <= 246)
+		{
+			return new RlPatchState(RlProduce.COTTON, RlCropState.GROWING, value - 242);
+		}
+		if (value >= 247 && value <= 249)
+		{
+			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
+		}
+		if (value >= 250 && value <= 253)
+		{
+			return new RlPatchState(RlProduce.COTTON, RlCropState.DEAD, value - 249);
+		}
+		if (value >= 254 && value <= 255)
 		{
 			return new RlPatchState(RlProduce.WEEDS, RlCropState.GROWING, 3);
 		}

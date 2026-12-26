@@ -48,6 +48,18 @@ public class PatchDecoderTest
 	}
 
 	@Test
+	public void hopsDecode()
+	{
+		PatchDecoder.Decoded seedling = PatchDecoder.decode(PatchType.HOPS, 4);
+		assertEquals(PatchCondition.GROWING, seedling.getCondition());
+		assertEquals(0, seedling.getStage());
+		assertEquals(10, seedling.getMinutesPerStage());
+		assertEquals(PatchCondition.HARVESTABLE, PatchDecoder.decode(PatchType.HOPS, 8).getCondition());
+		assertEquals(PatchCondition.DISEASED, PatchDecoder.decode(PatchType.HOPS, 11).getCondition());
+		assertEquals(PatchCondition.EMPTY, PatchDecoder.decode(PatchType.HOPS, 3).getCondition());
+	}
+
+	@Test
 	public void everyValueOfEveryTypeDecodesInRange()
 	{
 		for (PatchType type : PatchType.values())

@@ -6,20 +6,23 @@ import com.salamaki.farmingrunguide.seeds.SeedPrefs;
 import com.salamaki.farmingrunguide.state.ProfileConfig;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Per-account run state: mode, anchors, excluded patches, route order, seed choices and base kit. */
+/** Per-account run state: mode, anchors (by patch and by type), excluded patches, route and patch order, seed choices and base kit. */
 public class RunSettingsStore
 {
 	public static final String GROUP = "farmingrunguide";
 	static final String MODE = "mode";
 	static final String ANCHORS = "anchors";
+	static final String ANCHOR_TYPES = "anchorTypes";
 	static final String EXCLUDED = "excluded";
 	static final String ROUTE_ORDER = "routeOrder";
+	static final String PATCH_ORDER = "patchOrder";
 	static final String SEED_PREFS = "seedPrefs";
 	static final String BASE_KIT = "baseKit";
 
@@ -51,6 +54,23 @@ public class RunSettingsStore
 		{
 			s = s.withAnchors(set(anchors));
 		}
+		String anchorTypes = config.get(GROUP, ANCHOR_TYPES);
+		if (anchorTypes != null)
+		{
+			Set<PatchType> types = EnumSet.noneOf(PatchType.class);
+			for (String name : set(anchorTypes))
+			{
+				try
+				{
+					types.add(PatchType.valueOf(name));
+				}
+				catch (IllegalArgumentException e)
+				{
+					// skip a type this version does not know
+				}
+			}
+			s = s.withAnchorTypes(types);
+		}
 		String excluded = config.get(GROUP, EXCLUDED);
 		if (excluded != null)
 		{
@@ -61,6 +81,11 @@ public class RunSettingsStore
 		{
 			s = s.withRouteOrder(List.copyOf(set(order)));
 		}
+		String patchOrder = config.get(GROUP, PATCH_ORDER);
+		if (patchOrder != null)
+		{
+			s = s.withPatchOrder(List.copyOf(set(patchOrder)));
+		}
 		return s;
 	}
 
@@ -68,8 +93,10 @@ public class RunSettingsStore
 	{
 		config.set(GROUP, MODE, s.getMode().name());
 		config.set(GROUP, ANCHORS, String.join(",", s.getAnchors()));
+		config.set(GROUP, ANCHOR_TYPES, s.getAnchorTypes().stream().sorted().map(PatchType::name).collect(Collectors.joining(",")));
 		config.set(GROUP, EXCLUDED, String.join(",", s.getExcludedPatches()));
 		config.set(GROUP, ROUTE_ORDER, String.join(",", s.getRouteOrder()));
+		config.set(GROUP, PATCH_ORDER, String.join(",", s.getPatchOrder()));
 	}
 
 	/** "P:TYPE=id,...;R:TYPE=id,..." */

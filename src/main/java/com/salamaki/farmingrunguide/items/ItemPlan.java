@@ -61,7 +61,7 @@ public class ItemPlan
 				{
 					continue;
 				}
-				int per = patch.getPatch().getType().seedsPerPatch();
+				int per = SeedCatalog.perPlanting(seed);
 				if (!seedStacks(seed))
 				{
 					for (int i = 0; i < per; i++)
@@ -91,7 +91,8 @@ public class ItemPlan
 	private static boolean seedStacks(int itemId)
 	{
 		return SeedCatalog.byItemId(itemId)
-			.map(s -> s.getType() == PatchType.HERB || s.getType() == PatchType.ALLOTMENT || s.getType() == PatchType.FLOWER)
+			.map(s -> s.getType() == PatchType.HERB || s.getType() == PatchType.ALLOTMENT || s.getType() == PatchType.FLOWER
+				|| s.getType() == PatchType.HOPS)
 			.orElse(true);
 	}
 

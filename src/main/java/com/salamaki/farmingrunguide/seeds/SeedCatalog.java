@@ -65,6 +65,17 @@ public final class SeedCatalog
 		add(PatchType.HARDWOOD_TREE, 21480, "Mahogany sapling", 55);
 
 		add(PatchType.CALQUAT, 5503, "Calquat sapling", 72);
+
+		add(PatchType.HOPS, 5305, "Barley seed", 3);
+		add(PatchType.HOPS, 5307, "Hammerstone seed", 4);
+		add(PatchType.HOPS, 5308, "Asgarnian seed", 8);
+		add(PatchType.HOPS, 5306, "Jute seed", 13, 3);
+		add(PatchType.HOPS, 5309, "Yanillian seed", 16);
+		add(PatchType.HOPS, 31541, "Flax seed", 18, 3);
+		add(PatchType.HOPS, 5310, "Krandorian seed", 21);
+		add(PatchType.HOPS, 5311, "Wildblood seed", 28);
+		add(PatchType.HOPS, 31543, "Hemp seed", 37, 3);
+		add(PatchType.HOPS, 31545, "Cotton seed", 71, 3);
 	}
 
 	private SeedCatalog()
@@ -73,12 +84,30 @@ public final class SeedCatalog
 
 	private static void add(PatchType type, int itemId, String name, int level)
 	{
-		BY_TYPE.computeIfAbsent(type, t -> new ArrayList<>()).add(new Seed(itemId, name, type, level));
+		add(type, itemId, name, level, type.seedsPerPatch());
+	}
+
+	private static void add(PatchType type, int itemId, String name, int level, int perPlanting)
+	{
+		BY_TYPE.computeIfAbsent(type, t -> new ArrayList<>()).add(new Seed(itemId, name, type, level, perPlanting));
+	}
+
+	/** Seeds one planting of this item uses; 1 for an item not in the catalog. */
+	public static int perPlanting(int itemId)
+	{
+		return byItemId(itemId).map(Seed::getPerPlanting).orElse(1);
 	}
 
 	public static List<Seed> forType(PatchType type)
 	{
 		return BY_TYPE.getOrDefault(type, List.of());
+	}
+
+	public static List<Seed> all()
+	{
+		List<Seed> all = new ArrayList<>();
+		BY_TYPE.values().forEach(all::addAll);
+		return all;
 	}
 
 	public static Optional<Seed> byItemId(int itemId)

@@ -9,11 +9,20 @@ public enum PatchType
 	TREE,
 	FRUIT_TREE,
 	HARDWOOD_TREE,
-	CALQUAT;
+	CALQUAT,
+	HOPS;
 
-	/** How many seeds one planting uses. */
+	/** How many seeds one planting usually uses. A seed can differ: hops take 4, but jute and the other fibres take 3. */
 	public int seedsPerPatch()
 	{
-		return this == ALLOTMENT ? 3 : 1;
+		switch (this)
+		{
+			case ALLOTMENT:
+				return 3;
+			case HOPS:
+				return 4;
+			default:
+				return 1;
+		}
 	}
 }

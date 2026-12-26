@@ -30,6 +30,8 @@ public class FarmRunPanel extends PluginPanel
 	private static final Color MUTED = ColorScheme.LIGHT_GRAY_COLOR;
 	/** Width left for content inside the sidebar's padding, in pixels. */
 	private static final int TEXT_WIDTH = PluginPanel.PANEL_WIDTH - 2 * PluginPanel.BORDER_OFFSET;
+	/** How far patch rows sit in under their type in the Anchors list. */
+	private static final int ANCHOR_INDENT = 12;
 
 	private final PanelActions actions;
 	private final JPanel content = new JPanel();
@@ -79,22 +81,40 @@ public class FarmRunPanel extends PluginPanel
 			int n = 1;
 			for (PanelView.StopRow stop : view.getStops())
 			{
-				put(stopHeader(n++, stop));
+				put(stopHeader(n++, stop, !view.isRunActive()));
+				// Patch order is fixed once a run starts, and a lone patch has nowhere to move.
+				boolean movable = !view.isRunActive() && stop.getPatches().size() > 1;
 				for (PanelView.PatchRow patch : stop.getPatches())
 				{
-					put(patchRow(patch));
+					put(patchRow(patch, movable));
 				}
 			}
+			if (view.isCustomOrder() && !view.isRunActive())
+			{
+				JButton reset = button("Reset order", actions::resetOrder);
+				reset.setToolTipText("Put the stops and patches back in their default order");
+				put(buttons(reset));
+			}
 		}
-		if (view.getMode() == RunMode.ANCHORS && !view.getAnchorCandidates().isEmpty())
+		if (view.getMode() == RunMode.ANCHORS && !view.getAnchorGroups().isEmpty())
 		{
 			put(heading("Anchors"));
-			put(wrap("Tick the patches this run is for. Nearby ready patches are added for you.", MUTED));
-			for (PanelView.PatchRow p : view.getAnchorCandidates())
+			put(wrap("Tick the patches this run is for, or a whole type. Nearby ready patches are added for you.", MUTED));
+			for (PanelView.AnchorGroup g : view.getAnchorGroups())
 			{
-				JCheckBox box = checkBox(p.getText(), p.isAnchor());
-				box.addActionListener(e -> actions.setAnchor(p.getPatchId(), box.isSelected()));
-				put(box);
+				put(anchorGroup(g));
+				for (PanelView.PatchRow p : g.getPatches())
+				{
+					JCheckBox box = checkBox(p.getText(), p.isAnchor() || g.isAnchored(), TEXT_WIDTH - ANCHOR_INDENT);
+					// Under an anchored type every patch is an anchor; leave one out from the route instead.
+					box.setEnabled(!g.isAnchored());
+					box.addActionListener(e -> actions.setAnchor(p.getPatchId(), box.isSelected()));
+					JPanel indented = new JPanel(new BorderLayout());
+					indented.setOpaque(false);
+					indented.setBorder(BorderFactory.createEmptyBorder(0, ANCHOR_INDENT, 0, 0));
+					indented.add(box, BorderLayout.CENTER);
+					put(indented);
+				}
 			}
 		}
 		if (!view.getExcluded().isEmpty())
@@ -167,27 +187,54 @@ public class FarmRunPanel extends PluginPanel
 		return p;
 	}
 
-	private JComponent stopHeader(int n, PanelView.StopRow stop)
+	private JComponent anchorGroup(PanelView.AnchorGroup g)
+	{
+		JCheckBox box = checkBox(g.getLabel() + (g.getPatches().isEmpty() ? " (none ready)" : ""), g.isAnchored());
+		box.setFont(FontManager.getRunescapeBoldFont());
+		box.setToolTipText("Anchor every " + g.getLabel().toLowerCase() + " patch whenever it is ready, in this run and later ones");
+		box.addActionListener(e -> actions.setAnchorType(g.getType(), box.isSelected()));
+		return box;
+	}
+
+	private JComponent stopHeader(int n, PanelView.StopRow stop, boolean movable)
 	{
 		JPanel p = new JPanel(new BorderLayout());
 		p.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
 		JLabel label = new JLabel("<html><b>" + n + ". " + esc(stop.getTitle()) + "</b><br>" + esc(stop.getArrival()) + "</html>");
 		label.setForeground(Color.WHITE);
 		p.add(label, BorderLayout.CENTER);
-		JPanel arrows = row();
-		arrows.add(arrowButton(SwingConstants.NORTH, "Move earlier in the route", () -> actions.moveStop(stop.getStopId(), true)));
-		arrows.add(arrowButton(SwingConstants.SOUTH, "Move later in the route", () -> actions.moveStop(stop.getStopId(), false)));
-		p.add(arrows, BorderLayout.EAST);
+		if (movable)
+		{
+			JPanel arrows = row();
+			arrows.add(arrowButton(SwingConstants.NORTH, "Move earlier in the route", () -> actions.moveStop(stop.getStopId(), true)));
+			arrows.add(arrowButton(SwingConstants.SOUTH, "Move later in the route", () -> actions.moveStop(stop.getStopId(), false)));
+			p.add(arrows, BorderLayout.EAST);
+		}
 		return p;
 	}
 
-	private JComponent patchRow(PanelView.PatchRow patch)
+	private JComponent patchRow(PanelView.PatchRow patch, boolean movable)
 	{
 		String text = patch.getText() + (patch.isAddOn() ? " (add-on)" : "") + (patch.isAnchor() ? " (anchor)" : "");
-		JCheckBox box = checkBox(text, true);
+		JPanel arrows = null;
+		if (movable)
+		{
+			arrows = row();
+			arrows.add(arrowButton(SwingConstants.NORTH, "Visit earlier at this stop", () -> actions.movePatch(patch.getPatchId(), true)));
+			arrows.add(arrowButton(SwingConstants.SOUTH, "Visit later at this stop", () -> actions.movePatch(patch.getPatchId(), false)));
+		}
+		JCheckBox box = checkBox(text, true, TEXT_WIDTH - (arrows == null ? 0 : arrows.getPreferredSize().width));
 		box.setToolTipText("Untick to leave this patch out");
 		box.addActionListener(e -> actions.setExcluded(patch.getPatchId(), !box.isSelected()));
-		return box;
+		if (arrows == null)
+		{
+			return box;
+		}
+		JPanel p = new JPanel(new BorderLayout());
+		p.setOpaque(false);
+		p.add(box, BorderLayout.CENTER);
+		p.add(arrows, BorderLayout.EAST);
+		return p;
 	}
 
 	private JComponent seedChoice(PanelView.SeedChoiceRow row)
@@ -279,10 +326,15 @@ public class FarmRunPanel extends PluginPanel
 	/** A checkbox whose text wraps inside the panel instead of being cut off. */
 	private static JCheckBox checkBox(String text, boolean selected)
 	{
-		JCheckBox box = new JCheckBox(html("", TEXT_WIDTH), selected);
+		return checkBox(text, selected, TEXT_WIDTH);
+	}
+
+	private static JCheckBox checkBox(String text, boolean selected, int width)
+	{
+		JCheckBox box = new JCheckBox(html("", width), selected);
 		// What the box takes beside its text (icon, gap, insets) depends on the look and feel, so measure it.
-		int iconAndGaps = box.getPreferredSize().width - TEXT_WIDTH;
-		box.setText(html(text, TEXT_WIDTH - iconAndGaps));
+		int iconAndGaps = box.getPreferredSize().width - width;
+		box.setText(html(text, width - iconAndGaps));
 		return box;
 	}
 

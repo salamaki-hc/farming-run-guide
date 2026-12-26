@@ -70,6 +70,19 @@ public class ItemPlanTest
 	}
 
 	@Test
+	public void hopSeedsStackWithTheirOwnCount()
+	{
+		int barley = 5305;
+		int flax = 31541;
+		RunPlan plan = plan(stop(SPELL, planted(PatchType.HOPS, barley), planted(PatchType.HOPS, flax)),
+			stop(SPELL, planted(PatchType.HOPS, barley)));
+
+		ItemPlan items = ItemPlan.of(plan, NO_KIT, ACCOUNT);
+
+		assertEquals(List.of(new ItemLine(barley, 8, true), new ItemLine(flax, 3, true)), items.getSeeds());
+	}
+
+	@Test
 	public void saplingsGetOneSlotAtEachUse()
 	{
 		int calquat = 5503;

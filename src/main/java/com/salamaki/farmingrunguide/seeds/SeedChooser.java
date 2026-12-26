@@ -63,8 +63,7 @@ public final class SeedChooser
 				}
 				candidates.forEach(s -> stock.putIfAbsent(s.getItemId(), account.count(s.getItemId())));
 				int choice = choiceFor(choices.get(type), candidates);
-				int per = type.seedsPerPatch();
-				int needed = e.getValue().size() * per;
+				int needed = e.getValue().size() * SeedCatalog.perPlanting(choice);
 				int have = stock.get(choice);
 				if (needed > have && account.bankKnown())
 				{
@@ -77,6 +76,7 @@ public final class SeedChooser
 				{
 					for (int seed : order)
 					{
+						int per = SeedCatalog.perPlanting(seed);
 						if (stock.get(seed) >= per)
 						{
 							stock.merge(seed, -per, Integer::sum);

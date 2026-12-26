@@ -42,14 +42,14 @@ public final class RunBuilder
 		Set<String> anchorStops = new HashSet<>();
 		for (Stop stop : ordered)
 		{
-			for (Patch raw : stop.getPatches())
+			for (Patch raw : orderPatches(stop.getPatches(), settings.getPatchOrder()))
 			{
 				boolean protectedHere = raw.isProtectedPatch() && RequirementChecker.met(raw.getProtectedBy(), account);
 				Patch patch = protectedHere || !raw.isProtectedPatch() ? raw
 					: new Patch(raw.getId(), raw.getName(), raw.getType(), raw.getRegionId(), raw.getVarbit(), raw.getLocation(), null);
 				boolean byType = settings.getTypes().contains(patch.getType());
 				boolean byProtection = settings.isIncludeProtected() && protectedHere;
-				boolean isAnchor = settings.getMode() == RunMode.ANCHORS && settings.getAnchors().contains(patch.getId());
+				boolean isAnchor = isAnchor(patch, settings);
 				if (!byType && !byProtection && !isAnchor)
 				{
 					continue;
@@ -84,7 +84,7 @@ public final class RunBuilder
 			{
 				continue;
 			}
-			boolean anchor = settings.getMode() == RunMode.ANCHORS && settings.getAnchors().contains(id);
+			boolean anchor = isAnchor(patch, settings);
 			boolean protectedPick = settings.isIncludeProtected() && patch.isProtectedPatch();
 			boolean include;
 			boolean addOn = false;
@@ -128,7 +128,7 @@ public final class RunBuilder
 				{
 					continue;
 				}
-				boolean anchor = settings.getMode() == RunMode.ANCHORS && settings.getAnchors().contains(patch.getId());
+				boolean anchor = isAnchor(patch, settings);
 				patches.add(new PlannedPatch(patch, status, seed, anchor, addOnFlags.get(patch.getId())));
 			}
 			if (patches.isEmpty())
@@ -139,6 +139,13 @@ public final class RunBuilder
 			previousStopId = stop.getId();
 		}
 		return new RunPlan(planned, seeds.getShortfalls(), notSeen);
+	}
+
+	/** In anchor mode: ticked on its own, or its whole type is. */
+	private static boolean isAnchor(Patch patch, RunSettings settings)
+	{
+		return settings.getMode() == RunMode.ANCHORS
+			&& (settings.getAnchors().contains(patch.getId()) || settings.getAnchorTypes().contains(patch.getType()));
 	}
 
 	private static boolean isActionable(PatchStatus status, long readyBy)
@@ -165,6 +172,18 @@ public final class RunBuilder
 			int i = routeOrder.indexOf(s.getId());
 			return i < 0 ? Integer.MAX_VALUE : i;
 		}).thenComparingInt(Stop::getRouteOrder));
+		return result;
+	}
+
+	/** A stop's patches in the user's order; unlisted patches follow in data order (the sort is stable). */
+	private static List<Patch> orderPatches(List<Patch> patches, List<String> patchOrder)
+	{
+		List<Patch> result = new ArrayList<>(patches);
+		result.sort(Comparator.comparingInt((Patch p) ->
+		{
+			int i = patchOrder.indexOf(p.getId());
+			return i < 0 ? Integer.MAX_VALUE : i;
+		}));
 		return result;
 	}
 

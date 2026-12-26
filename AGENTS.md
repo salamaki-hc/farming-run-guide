@@ -24,7 +24,7 @@ All under `src/main/java/com/salamaki/farmingrunguide/`. Most logic is pure and 
 - `state/`: `TimeTrackingReader` reads Time Tracking's saved RS profile config (group `timetracking`), `GrowthPredictor` predicts each patch's state now. `RlPatchDecoder`, `RlPatchState`, `RlCropState` and `RlProduce` are ported from RuneLite's Time Tracking plugin and keep its BSD copyright headers.
 - `account/`: quest, diary, item and rune checks (`RequirementChecker`, `ClientAccountState`, `ElementalRunes`), snapshotted into `AccountSnapshot`.
 - `seeds/`: `SeedChooser` picks a seed per patch type, regular and protected. `PlantableSource` reads Seed Vault Keeper's published set (see below).
-- `run/`: `RunBuilder` turns stops, patch states and settings into a `RunPlan`. `RunSettingsStore` saves mode, anchors, left-out patches, route order, seed choices and kit per account.
+- `run/`: `RunBuilder` turns stops, patch states and settings into a `RunPlan`. `RunSettingsStore` saves mode, anchors (single patches and whole types), left-out patches, stop and patch order, seed choices and kit per account.
 - `items/`: `ItemPlan`, `ItemResolver` (planned ids to the exact items owned), `LayoutBuilder` (the bank tab grid, zig-zag or rows), `BaseKit`, `InventoryCheck`, `TeleportItems`.
 - `bank/FarmRunBankTab` registers and opens the bank tag through the core Bank Tags plugin.
 - `guide/`: `RunGuide` and `RunProgress` follow the run, `ShortestPathClient` drives Shortest Path, plus the outline and progress overlays.
@@ -46,7 +46,7 @@ These came from the original design work. The specs and plans themselves are not
 
 ## Seed Vault Keeper link
 
-Seed Vault Keeper (`../seed-vault-keeper`, 0.2.1 and later) writes the seed and sapling ids worth planting to RS profile config group `seedvaultkeeper`, key `plantable`, comma-separated and ascending. `PlantableSource` reads it and the plugin listens for `ConfigChanged`. If the key is missing, every seed in the bank is a candidate. The two plugins never call each other's code. Never change this key or its format on one side without the other.
+Seed Vault Keeper (`../seed-vault-keeper`, 0.2.1 and later) writes the seed and sapling ids worth planting to RS profile config group `seedvaultkeeper`, key `plantable`, comma-separated and ascending. From 0.2.2 it also writes key `tracked` in the same format: every seed and sapling id it has a say over (its contract seeds), whatever their mode. `PlantableSource` reads both and the plugin listens for `ConfigChanged`. The `plantable` filter applies only to ids in `tracked`, so a seed Seed Vault Keeper does not track, like hops, stays a candidate. Without `tracked` (an older Seed Vault Keeper), only `plantable` seeds count, as before. If `plantable` is missing, every seed in the bank is a candidate. The two plugins never call each other's code. Never change these keys or their format on one side without the other.
 
 ## Config compatibility
 

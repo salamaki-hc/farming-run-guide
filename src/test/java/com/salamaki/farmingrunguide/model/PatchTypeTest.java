@@ -11,5 +11,6 @@ public class PatchTypeTest
 		assertEquals(3, PatchType.ALLOTMENT.seedsPerPatch());
 		assertEquals(1, PatchType.HERB.seedsPerPatch());
 		assertEquals(1, PatchType.CALQUAT.seedsPerPatch());
+		assertEquals(4, PatchType.HOPS.seedsPerPatch());
 	}
 }

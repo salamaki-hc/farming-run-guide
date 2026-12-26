@@ -36,7 +36,9 @@ public class RunSettingsStoreTest
 	public void roundTripsEveryField()
 	{
 		RunSettings saved = base.withMode(RunMode.ANCHORS).withAnchors(Set.of("kastori-calquat", "tai-bwo-wannai-calquat"))
-			.withExcludedPatches(Set.of("brimhaven-fruit-tree")).withRouteOrder(List.of("hosidius", "farming-guild"));
+			.withAnchorTypes(EnumSet.of(PatchType.HOPS, PatchType.HERB))
+			.withExcludedPatches(Set.of("brimhaven-fruit-tree")).withRouteOrder(List.of("hosidius", "farming-guild"))
+			.withPatchOrder(List.of("kastori-fruit-tree", "kastori-flower"));
 		SeedPrefs prefs = new SeedPrefs(Map.of(PatchType.HERB, 5295), Map.of(PatchType.HERB, 5297, PatchType.FRUIT_TREE, 5500));
 		BaseKit kit = new BaseKit(List.of(13646, 1381), List.of(12791, 7409, 952, 995));
 
@@ -62,8 +64,10 @@ public class RunSettingsStoreTest
 	{
 		values.put("farmingrunguide.mode", "SIDEWAYS");
 		values.put("farmingrunguide.seedPrefs", "P:HERB=5295,NOPE=1,TREE=x;R:junk");
+		values.put("farmingrunguide.anchorTypes", "HOPS,NOPE");
 
 		assertEquals(RunMode.EVERYTHING_READY, store.loadRun(base).getMode());
+		assertEquals(Set.of(PatchType.HOPS), store.loadRun(base).getAnchorTypes());
 		assertEquals(new SeedPrefs(Map.of(PatchType.HERB, 5295), Map.of()), store.loadSeedPrefs());
 	}
 }

@@ -17,8 +17,8 @@ public class PanelView
 	String runProgress;
 	List<StopRow> stops;
 	List<PatchRow> excluded;
-	/** Ready patches that can be anchors; filled in anchor mode. */
-	List<PatchRow> anchorCandidates;
+	/** Ready patches that can be anchors, grouped by type; filled in anchor mode. */
+	List<AnchorGroup> anchorGroups;
 	List<String> notSeen;
 	/** Patches left out because they are still growing, soonest first. */
 	List<String> growing;
@@ -27,6 +27,8 @@ public class PanelView
 	List<String> missingFromInventory;
 	List<SeedChoiceRow> seedChoices;
 	String kitSummary;
+	/** The user has moved stops or patches away from the default order. */
+	boolean customOrder;
 
 	@Value
 	public static class StopRow
@@ -44,6 +46,16 @@ public class PanelView
 		String text;
 		boolean anchor;
 		boolean addOn;
+	}
+
+	@Value
+	public static class AnchorGroup
+	{
+		PatchType type;
+		String label;
+		/** The whole type is an anchor, so every patch in it is too. */
+		boolean anchored;
+		List<PatchRow> patches;
 	}
 
 	@Value
@@ -72,6 +84,6 @@ public class PanelView
 	public static PanelView message(String notice)
 	{
 		return new PanelView(List.of(notice), RunMode.EVERYTHING_READY, "", false, false, "", List.of(), List.of(), List.of(),
-			List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), "");
+			List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), "", false);
 	}
 }

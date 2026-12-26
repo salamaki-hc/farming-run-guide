@@ -10,4 +10,6 @@ public class Seed
 	String name;
 	PatchType type;
 	int level;
+	/** Seeds one planting uses. */
+	int perPlanting;
 }

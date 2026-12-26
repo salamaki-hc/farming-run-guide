@@ -4,6 +4,11 @@ Each version is a git tag on the commit that was sent to the RuneLite Plugin Hub
 
 ## Unreleased
 
+- Seeds Seed Vault Keeper doesn't track, like hops, are no longer held back when it is installed. Needs Seed Vault Keeper 0.2.2 or later; with an older version only its plantable seeds are offered, as before.
+- Anchors are grouped by patch type, and a type's heading anchors every ready patch of that type, in this run and later ones.
+- Patches you left out no longer show in the Anchors list, where ticking them did nothing.
+- Hops patches: Lumbridge, Seers' Village, Yanille and Aldarin, with every hop and fibre seed. Turn them on with the new Hops setting, which is off by default.
+- Patches within a stop can be reordered with arrows in the side panel, before or after a run. A Reset order button puts stops and patches back in their default order. Stop and patch order can no longer be changed during a run.
 - Kastori patches are now visited flower, calquat, then fruit tree. The flower patch is the closest to where you arrive.
 - Long lines in the side panel (route patches, items to take, growing patches) now wrap inside the panel instead of being cut off at the right edge.
 
