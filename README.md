@@ -29,7 +29,7 @@ The side panel suggests a run as soon as you log in: every stop in route order, 
 
 ### 2. Bank
 
-Press **Start run** with your bank open and a "farm run" tab opens, numbered in withdraw order:
+Press **Start run** with your bank open and a farm run tab opens, numbered in withdraw order:
 
 1. your worn kit,
 2. your first inventory row,

@@ -15,7 +15,7 @@ import net.runelite.api.widgets.WidgetItem;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.WidgetItemOverlay;
 
-/** In the "farm run" bank tab: the withdraw number on each slot, and how many to take of stacking items. */
+/** In the run's bank tab: the withdraw number on each slot, and how many to take of stacking items. */
 @Singleton
 public class WithdrawOrderOverlay extends WidgetItemOverlay
 {

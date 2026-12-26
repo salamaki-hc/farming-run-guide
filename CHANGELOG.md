@@ -5,6 +5,7 @@ Each version is a git tag on the commit that was sent to the RuneLite Plugin Hub
 ## Unreleased
 
 - Renamed to Guided Farm Runs, since another plugin called Farming Run Guide was added to the Plugin Hub first.
+- The farm run bank tab uses its own tag name, so it never changes a bank tag or layout you made, even one called "farm run".
 - Seeds Seed Vault Keeper doesn't track, like hops, are no longer held back when it is installed. Needs Seed Vault Keeper 0.2.2 or later; with an older version only its plantable seeds are offered, as before.
 - Anchors are grouped by patch type, and a type's heading anchors every ready patch of that type, in this run and later ones.
 - Patches you left out no longer show in the Anchors list, where ticking them did nothing.
