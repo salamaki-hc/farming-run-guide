@@ -4,6 +4,7 @@ Each version is a git tag on the commit that was sent to the RuneLite Plugin Hub
 
 ## Unreleased
 
+- Renamed to Guided Farm Runs, since another plugin called Farming Run Guide was added to the Plugin Hub first.
 - Seeds Seed Vault Keeper doesn't track, like hops, are no longer held back when it is installed. Needs Seed Vault Keeper 0.2.2 or later; with an older version only its plantable seeds are offered, as before.
 - Anchors are grouped by patch type, and a type's heading anchors every ready patch of that type, in this run and later ones.
 - Patches you left out no longer show in the Anchors list, where ticking them did nothing.
@@ -14,7 +15,7 @@ Each version is a git tag on the commit that was sent to the RuneLite Plugin Hub
 
 ## 0.1.1, 21 December 2026
 
-First release on the Plugin Hub, with everything listed under 0.1.0.
+Never shipped: the name Farming Run Guide was taken on the Plugin Hub while this version waited for review. It had everything listed under 0.1.0.
 
 - Renamed to Farming Run Guide, since the Plugin Hub already has a plugin called Farm Run Planner.
 

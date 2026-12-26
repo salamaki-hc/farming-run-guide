@@ -1,6 +1,6 @@
 ---
 name: release-to-plugin-hub
-description: Release a new version of Farming Run Guide to the RuneLite Plugin Hub. Use when the user asks to release, ship, tag or publish a new version, or to update the plugin on the Plugin Hub, including a fix for a Hub PR whose CI failed or got review comments.
+description: Release a new version of Guided Farm Runs to the RuneLite Plugin Hub. Use when the user asks to release, ship, tag or publish a new version, or to update the plugin on the Plugin Hub, including a fix for a Hub PR whose CI failed or got review comments.
 ---
 
 # Release to the Plugin Hub
@@ -9,13 +9,13 @@ Run every step below without stopping to ask. Stop early only when a check in st
 
 The user starts a release only after testing the change in game, so asking for one counts as that confirmation. Do not ask them to test again.
 
-Background, from `AGENTS.md`: the Hub builds the commit pinned in `plugins/farming-run-guide` on `runelite/plugin-hub` master. Tags only label commits for us. GitHub releases are never created.
+Background, from `AGENTS.md`: the Hub builds the commit pinned in `plugins/guided-farm-runs` on `runelite/plugin-hub` master. Tags only label commits for us. GitHub releases are never created.
 
 ## 1. Check
 
 All in this repo, on `main`:
 
-- `origin` is `git@github.com:salamaki-hc/farming-run-guide.git` and the repo is public on GitHub (the Hub clones it). `git fetch origin` and check `main` is not behind `origin/main`.
+- `origin` is `git@github.com:salamaki-hc/guided-farm-runs.git` and the repo is public on GitHub (the Hub clones it). `git fetch origin` and check `main` is not behind `origin/main`.
 - `CHANGELOG.md` has at least one note under `## Unreleased` other than `- Nothing yet.`
 - `runelite-plugin.properties` contains `build=standard` and no `version=` line.
 - `README.md` matches what is being released: every "Unreleased" note that adds or changes a setting, panel section, patch type or run step is reflected in it (see "README and screenshots" in `AGENTS.md`). If not, update the README in the release commit. If a screenshot no longer matches the UI, say so in the final report; only the user can retake it, and it does not block the release.
@@ -38,7 +38,7 @@ Never reuse or move an existing tag, even one whose Hub build failed. A failed r
 ## 4. Tag
 
 ```bash
-git tag -a vX.Y.Z -m "Farming Run Guide X.Y.Z"
+git tag -a vX.Y.Z -m "Guided Farm Runs X.Y.Z"
 git push origin vX.Y.Z
 ```
 
@@ -50,19 +50,19 @@ New release (no Hub PR open for this plugin):
 
 ```bash
 git -C ../plugin-hub fetch upstream master
-git -C ../plugin-hub switch -c farming-run-guide-vX.Y.Z upstream/master
+git -C ../plugin-hub switch -c guided-farm-runs-vX.Y.Z upstream/master
 ```
 
-Fix for an open Hub PR (the user says its CI failed or a reviewer asked for changes): reuse that PR's branch instead of making a new one. It is the newest `farming-run-guide*` branch in `../plugin-hub`. Switch to it.
+Fix for an open Hub PR (the user says its CI failed or a reviewer asked for changes): reuse that PR's branch instead of making a new one. It is the newest `guided-farm-runs*` branch in `../plugin-hub`. Switch to it.
 
-Then write `plugins/farming-run-guide` as exactly these two lines, with the full hash of the tagged commit:
+Then write `plugins/guided-farm-runs` as exactly these two lines, with the full hash of the tagged commit:
 
 ```
-repository=https://github.com/salamaki-hc/farming-run-guide.git
+repository=https://github.com/salamaki-hc/guided-farm-runs.git
 commit=<full 40-character hash>
 ```
 
-Check that `git diff upstream/master --stat` (or the diff against the branch's previous commit, for a fix) touches only that file. Commit as `add farming-run-guide` when the file is new (the first release), otherwise `update farming-run-guide to X.Y.Z`, and push the branch to `origin` with `-u`.
+Check that `git diff upstream/master --stat` (or the diff against the branch's previous commit, for a fix) touches only that file. Commit as `add guided-farm-runs` when the file is new (the first release), otherwise `update guided-farm-runs to X.Y.Z`, and push the branch to `origin` with `-u`.
 
 ## 6. Open the PR
 
@@ -78,11 +78,11 @@ Go on only if it prints `salamaki-hc`. Otherwise stop and give the user the link
 
 ```bash
 GH_CONFIG_DIR=~/.config/gh-salamaki gh pr create -R runelite/plugin-hub --base master \
-  --head salamaki-hc:farming-run-guide-vX.Y.Z \
+  --head salamaki-hc:guided-farm-runs-vX.Y.Z \
   --title "<title>" --body "<description>"
 ```
 
-- The title is `Add Farming Run Guide` for the first release, otherwise `Update Farming Run Guide to X.Y.Z`.
+- The title is `Add Guided Farm Runs` for the first release, otherwise `Update Guided Farm Runs to X.Y.Z`.
 - Ready for review, never `--draft`: OSRS PRs are not drafts.
 - The description is the version's changelog notes as plain text, in a sentence or two, in salamaki-hc's own voice. No reserved summary space, no collapsed `<details>` block, no `Generated-by` footer and nothing saying it was AI-written: the global PR format does not apply to salamaki-hc, and `RUNELITE_GUIDELINES.md`'s footer was overruled.
 

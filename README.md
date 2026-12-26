@@ -1,10 +1,10 @@
 ![Shortest Path leading from the Tree Gnome Village spirit tree to the outlined fruit tree patch](docs/images/banner.png)
 
-# Farming Run Guide
+# Guided Farm Runs
 
 **Plan a farm run in one click, grab everything in the right order, and get walked from patch to patch.**
 
-Farming Run Guide reads what Time Tracking already knows about your patches, works out which ones are worth visiting right now, and builds a bank tab with exactly what you need, laid out in the order you will use it. During the run it points Shortest Path at the next patch, outlines the next item to use, and moves on by itself as you plant.
+Guided Farm Runs reads what Time Tracking already knows about your patches, works out which ones are worth visiting right now, and builds a bank tab with exactly what you need, laid out in the order you will use it. During the run it points Shortest Path at the next patch, outlines the next item to use, and moves on by itself as you plant.
 
 It only plans, highlights and draws paths. It never clicks anything for you.
 
@@ -116,4 +116,4 @@ Run mode, anchors, left-out patches, stop and patch order, seed choices and your
 
 ## Feedback
 
-Found a bug or a patch in the wrong place? [Open an issue](https://github.com/salamaki-hc/farming-run-guide/issues). Changes in each version are in the [changelog](CHANGELOG.md).
+Found a bug or a patch in the wrong place? [Open an issue](https://github.com/salamaki-hc/guided-farm-runs/issues). Changes in each version are in the [changelog](CHANGELOG.md).
